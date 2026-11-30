@@ -1,7 +1,7 @@
 {
   "version": "0.6.0",
-  "computed_at": "2026-11-30T02:40:31Z",
-  "pulse_adjustment": 0.91,
+  "computed_at": "2026-11-30T02:54:10Z",
+  "pulse_adjustment": 3.22,
   "range": [
     -10.0,
     10.0
@@ -19,21 +19,21 @@
       "signal_id": "gdelt_conflict",
       "name": "GDELT 全球衝突與動盪新聞聲量強度",
       "source": "GDELT 2.0 Events 15-min Feed",
-      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261130024500.export.CSV.zip",
+      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261130030000.export.CSV.zip",
       "weight": 0.4,
       "status": "live",
-      "fetched_at": "2026-11-30T02:40:30Z",
-      "raw_value": 16.0057,
+      "fetched_at": "2026-11-30T02:54:09Z",
+      "raw_value": 19.604,
       "raw_unit": "% (15分鐘衝突/抗議事件佔比)",
-      "normalized_score": 0.4176,
-      "contribution": 1.67,
+      "normalized_score": 1.0,
+      "contribution": 4.0,
       "details": {
-        "latest_date": "2026-11-30T02:45:00Z",
-        "export_file": "20261130024500.export.CSV",
-        "total_events": 706,
-        "conflict_events": 113,
+        "latest_date": "2026-11-30T03:00:00Z",
+        "export_file": "20261130030000.export.CSV",
+        "total_events": 505,
+        "conflict_events": 99,
         "baseline_anchor": 13.5,
-        "fallback_reason": "<urlopen error _ssl.c:994: The handshake operation timed out>",
+        "fallback_reason": "HTTP Error 429: Too Many Requests",
         "formula": "clamp((raw - 13.50) / 6.00, -1.0, 1.0)"
       },
       "error": null
@@ -45,7 +45,7 @@
       "source_url": "https://gamma-api.polymarket.com/markets",
       "weight": 0.35,
       "status": "live",
-      "fetched_at": "2026-11-30T02:40:30Z",
+      "fetched_at": "2026-11-30T02:54:10Z",
       "raw_value": 2.58,
       "raw_unit": "% (Yes 隱含機率)",
       "normalized_score": -0.2417,
@@ -71,7 +71,7 @@
             "question": "NATO/EU troops fighting in Ukraine by December 31, 2026?",
             "short": "NATO Troops in UA",
             "yes_price": 0.035,
-            "volume": 161660.192491
+            "volume": 161660.19249100002
           }
         ],
         "baseline_anchor": 0.05,
@@ -86,13 +86,13 @@
       "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?interval=1d&range=5d",
       "weight": 0.25,
       "status": "live",
-      "fetched_at": "2026-11-30T02:40:31Z",
-      "raw_value": 0.36,
+      "fetched_at": "2026-11-30T02:54:10Z",
+      "raw_value": 0.28,
       "raw_unit": "% (24h 漲跌幅)",
-      "normalized_score": 0.0363,
-      "contribution": 0.09,
+      "normalized_score": 0.0275,
+      "contribution": 0.07,
       "details": {
-        "price_usd": 91.17,
+        "price_usd": 91.09,
         "scale_anchor_pct": 10.0,
         "formula": "clamp(change_pct / 10.0, -1.0, 1.0)"
       },
