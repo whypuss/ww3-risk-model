@@ -1,7 +1,7 @@
 {
   "version": "0.6.0",
-  "computed_at": "2026-11-29T23:40:44Z",
-  "pulse_adjustment": -2.23,
+  "computed_at": "2026-11-30T00:40:24Z",
+  "pulse_adjustment": 1.77,
   "range": [
     -10.0,
     10.0
@@ -19,19 +19,19 @@
       "signal_id": "gdelt_conflict",
       "name": "GDELT 全球衝突與動盪新聞聲量強度",
       "source": "GDELT 2.0 Events 15-min Feed",
-      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261129234500.export.CSV.zip",
+      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261130004500.export.CSV.zip",
       "weight": 0.4,
       "status": "live",
-      "fetched_at": "2026-11-29T23:40:37Z",
-      "raw_value": 11.4754,
+      "fetched_at": "2026-11-30T00:40:23Z",
+      "raw_value": 17.5084,
       "raw_unit": "% (15分鐘衝突/抗議事件佔比)",
-      "normalized_score": -0.3374,
-      "contribution": -1.35,
+      "normalized_score": 0.6681,
+      "contribution": 2.67,
       "details": {
-        "latest_date": "2026-11-29T23:45:00Z",
-        "export_file": "20261129234500.export.CSV",
-        "total_events": 366,
-        "conflict_events": 42,
+        "latest_date": "2026-11-30T00:45:00Z",
+        "export_file": "20261130004500.export.CSV",
+        "total_events": 891,
+        "conflict_events": 156,
         "baseline_anchor": 13.5,
         "fallback_reason": "<urlopen error _ssl.c:994: The handshake operation timed out>",
         "formula": "clamp((raw - 13.50) / 6.00, -1.0, 1.0)"
@@ -45,10 +45,10 @@
       "source_url": "https://gamma-api.polymarket.com/markets",
       "weight": 0.35,
       "status": "live",
-      "fetched_at": "2026-11-29T23:40:38Z",
-      "raw_value": 2.53,
+      "fetched_at": "2026-11-30T00:40:24Z",
+      "raw_value": 2.55,
       "raw_unit": "% (Yes 隱含機率)",
-      "normalized_score": -0.2467,
+      "normalized_score": -0.245,
       "contribution": -0.86,
       "details": {
         "monitored_markets": [
@@ -63,8 +63,8 @@
             "id": "2749367",
             "question": "Will Russia invade a NATO country by December 31, 2026?",
             "short": "RU-NATO Invasion",
-            "yes_price": 0.0165,
-            "volume": 562590.6855979998
+            "yes_price": 0.017,
+            "volume": 562704.0839319999
           },
           {
             "id": "2749382",
@@ -86,13 +86,13 @@
       "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?interval=1d&range=5d",
       "weight": 0.25,
       "status": "live",
-      "fetched_at": "2026-11-29T23:40:44Z",
-      "raw_value": -0.09,
+      "fetched_at": "2026-11-30T00:40:24Z",
+      "raw_value": -0.18,
       "raw_unit": "% (24h 漲跌幅)",
-      "normalized_score": -0.0088,
-      "contribution": -0.02,
+      "normalized_score": -0.0176,
+      "contribution": -0.04,
       "details": {
-        "price_usd": 90.76,
+        "price_usd": 90.68,
         "scale_anchor_pct": 10.0,
         "formula": "clamp(change_pct / 10.0, -1.0, 1.0)"
       },
