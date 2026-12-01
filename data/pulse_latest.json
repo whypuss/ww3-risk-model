@@ -1,7 +1,7 @@
 {
   "version": "0.6.0",
-  "computed_at": "2026-12-01T22:40:27Z",
-  "pulse_adjustment": 1.43,
+  "computed_at": "2026-12-01T23:40:26Z",
+  "pulse_adjustment": -2.62,
   "range": [
     -10.0,
     10.0
@@ -19,19 +19,19 @@
       "signal_id": "gdelt_conflict",
       "name": "GDELT 全球衝突與動盪新聞聲量強度",
       "source": "GDELT 2.0 Events 15-min Feed",
-      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261201224500.export.CSV.zip",
+      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261201234500.export.CSV.zip",
       "weight": 0.4,
       "status": "live",
-      "fetched_at": "2026-12-01T22:40:25Z",
-      "raw_value": 15.1812,
+      "fetched_at": "2026-12-01T23:40:25Z",
+      "raw_value": 11.0,
       "raw_unit": "% (15分鐘衝突/抗議事件佔比)",
-      "normalized_score": 0.2802,
-      "contribution": 1.12,
+      "normalized_score": -0.4167,
+      "contribution": -1.67,
       "details": {
-        "latest_date": "2026-12-01T22:45:00Z",
-        "export_file": "20261201224500.export.CSV",
-        "total_events": 1021,
-        "conflict_events": 155,
+        "latest_date": "2026-12-01T23:45:00Z",
+        "export_file": "20261201234500.export.CSV",
+        "total_events": 900,
+        "conflict_events": 99,
         "baseline_anchor": 13.5,
         "fallback_reason": "<urlopen error _ssl.c:994: The handshake operation timed out>",
         "formula": "clamp((raw - 13.50) / 6.00, -1.0, 1.0)"
@@ -45,18 +45,18 @@
       "source_url": "https://gamma-api.polymarket.com/markets",
       "weight": 0.35,
       "status": "live",
-      "fetched_at": "2026-12-01T22:40:26Z",
-      "raw_value": 2.6,
+      "fetched_at": "2026-12-01T23:40:25Z",
+      "raw_value": 2.57,
       "raw_unit": "% (Yes 隱含機率)",
-      "normalized_score": -0.24,
-      "contribution": -0.84,
+      "normalized_score": -0.2433,
+      "contribution": -0.85,
       "details": {
         "monitored_markets": [
           {
             "id": "1124834",
             "question": "US x Russia military clash by December 31, 2026?",
             "short": "US-RU Clash",
-            "yes_price": 0.028,
+            "yes_price": 0.027,
             "volume": 1089720.862046
           },
           {
@@ -71,7 +71,7 @@
             "question": "NATO/EU troops fighting in Ukraine by December 31, 2026?",
             "short": "NATO Troops in UA",
             "yes_price": 0.034,
-            "volume": 161666.05249100004
+            "volume": 161666.05249099998
           }
         ],
         "baseline_anchor": 0.05,
@@ -86,13 +86,13 @@
       "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?interval=1d&range=5d",
       "weight": 0.25,
       "status": "live",
-      "fetched_at": "2026-12-01T22:40:27Z",
-      "raw_value": 4.59,
+      "fetched_at": "2026-12-01T23:40:26Z",
+      "raw_value": -0.39,
       "raw_unit": "% (24h 漲跌幅)",
-      "normalized_score": 0.4593,
-      "contribution": 1.15,
+      "normalized_score": -0.0391,
+      "contribution": -0.1,
       "details": {
-        "price_usd": 92.0,
+        "price_usd": 91.82,
         "scale_anchor_pct": 10.0,
         "formula": "clamp(change_pct / 10.0, -1.0, 1.0)"
       },
