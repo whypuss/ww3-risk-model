@@ -1,7 +1,7 @@
 {
   "version": "0.6.0",
-  "computed_at": "2026-12-04T10:40:33Z",
-  "pulse_adjustment": 0.13,
+  "computed_at": "2026-12-04T11:12:48Z",
+  "pulse_adjustment": -3.36,
   "range": [
     -10.0,
     10.0
@@ -19,19 +19,19 @@
       "signal_id": "gdelt_conflict",
       "name": "GDELT 全球衝突與動盪新聞聲量強度",
       "source": "GDELT 2.0 Events 15-min Feed",
-      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261204104500.export.CSV.zip",
+      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261204111500.export.CSV.zip",
       "weight": 0.4,
       "status": "live",
-      "fetched_at": "2026-12-04T10:40:32Z",
-      "raw_value": 15.9639,
+      "fetched_at": "2026-12-04T11:12:47Z",
+      "raw_value": 10.7209,
       "raw_unit": "% (15分鐘衝突/抗議事件佔比)",
-      "normalized_score": 0.4106,
-      "contribution": 1.64,
+      "normalized_score": -0.4632,
+      "contribution": -1.85,
       "details": {
-        "latest_date": "2026-12-04T10:45:00Z",
-        "export_file": "20261204104500.export.CSV",
-        "total_events": 1328,
-        "conflict_events": 212,
+        "latest_date": "2026-12-04T11:15:00Z",
+        "export_file": "20261204111500.export.CSV",
+        "total_events": 1082,
+        "conflict_events": 116,
         "baseline_anchor": 13.5,
         "fallback_reason": "<urlopen error _ssl.c:994: The handshake operation timed out>",
         "formula": "clamp((raw - 13.50) / 6.00, -1.0, 1.0)"
@@ -45,7 +45,7 @@
       "source_url": "https://gamma-api.polymarket.com/markets",
       "weight": 0.35,
       "status": "live",
-      "fetched_at": "2026-12-04T10:40:32Z",
+      "fetched_at": "2026-12-04T11:12:48Z",
       "raw_value": 2.3,
       "raw_unit": "% (Yes 隱含機率)",
       "normalized_score": -0.27,
@@ -57,7 +57,7 @@
             "question": "US x Russia military clash by December 31, 2026?",
             "short": "US-RU Clash",
             "yes_price": 0.0235,
-            "volume": 1090218.0884220009
+            "volume": 1090218.0884220004
           },
           {
             "id": "2749367",
@@ -86,13 +86,13 @@
       "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?interval=1d&range=5d",
       "weight": 0.25,
       "status": "live",
-      "fetched_at": "2026-12-04T10:40:33Z",
-      "raw_value": -2.29,
+      "fetched_at": "2026-12-04T11:12:48Z",
+      "raw_value": -2.28,
       "raw_unit": "% (24h 漲跌幅)",
-      "normalized_score": -0.2292,
+      "normalized_score": -0.2281,
       "contribution": -0.57,
       "details": {
-        "price_usd": 90.81,
+        "price_usd": 90.82,
         "scale_anchor_pct": 10.0,
         "formula": "clamp(change_pct / 10.0, -1.0, 1.0)"
       },
