@@ -1,7 +1,7 @@
 {
   "version": "0.6.0",
-  "computed_at": "2026-12-07T02:40:25Z",
-  "pulse_adjustment": 0.36,
+  "computed_at": "2026-12-07T03:40:27Z",
+  "pulse_adjustment": 1.91,
   "range": [
     -10.0,
     10.0
@@ -19,19 +19,19 @@
       "signal_id": "gdelt_conflict",
       "name": "GDELT 全球衝突與動盪新聞聲量強度",
       "source": "GDELT 2.0 Events 15-min Feed",
-      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261207024500.export.CSV.zip",
+      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261207034500.export.CSV.zip",
       "weight": 0.4,
       "status": "live",
-      "fetched_at": "2026-12-07T02:40:24Z",
-      "raw_value": 15.0097,
+      "fetched_at": "2026-12-07T03:40:26Z",
+      "raw_value": 17.2945,
       "raw_unit": "% (15分鐘衝突/抗議事件佔比)",
-      "normalized_score": 0.2516,
-      "contribution": 1.01,
+      "normalized_score": 0.6324,
+      "contribution": 2.53,
       "details": {
-        "latest_date": "2026-12-07T02:45:00Z",
-        "export_file": "20261207024500.export.CSV",
-        "total_events": 513,
-        "conflict_events": 77,
+        "latest_date": "2026-12-07T03:45:00Z",
+        "export_file": "20261207034500.export.CSV",
+        "total_events": 1168,
+        "conflict_events": 202,
         "baseline_anchor": 13.5,
         "fallback_reason": "<urlopen error _ssl.c:994: The handshake operation timed out>",
         "formula": "clamp((raw - 13.50) / 6.00, -1.0, 1.0)"
@@ -45,7 +45,7 @@
       "source_url": "https://gamma-api.polymarket.com/markets",
       "weight": 0.35,
       "status": "live",
-      "fetched_at": "2026-12-07T02:40:24Z",
+      "fetched_at": "2026-12-07T03:40:27Z",
       "raw_value": 2.17,
       "raw_unit": "% (Yes 隱含機率)",
       "normalized_score": -0.2833,
@@ -64,14 +64,14 @@
             "question": "Will Russia invade a NATO country by December 31, 2026?",
             "short": "RU-NATO Invasion",
             "yes_price": 0.0135,
-            "volume": 599883.4721819999
+            "volume": 599883.472182
           },
           {
             "id": "2749382",
             "question": "NATO/EU troops fighting in Ukraine by December 31, 2026?",
             "short": "NATO Troops in UA",
             "yes_price": 0.029,
-            "volume": 161688.02355299998
+            "volume": 161688.023553
           }
         ],
         "baseline_anchor": 0.05,
@@ -86,13 +86,13 @@
       "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?interval=1d&range=5d",
       "weight": 0.25,
       "status": "live",
-      "fetched_at": "2026-12-07T02:40:25Z",
-      "raw_value": 1.36,
+      "fetched_at": "2026-12-07T03:40:27Z",
+      "raw_value": 1.48,
       "raw_unit": "% (24h 漲跌幅)",
-      "normalized_score": 0.1364,
-      "contribution": 0.34,
+      "normalized_score": 0.1484,
+      "contribution": 0.37,
       "details": {
-        "price_usd": 92.88,
+        "price_usd": 92.99,
         "scale_anchor_pct": 10.0,
         "formula": "clamp(change_pct / 10.0, -1.0, 1.0)"
       },
