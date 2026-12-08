@@ -1,7 +1,7 @@
 {
   "version": "0.6.0",
-  "computed_at": "2026-12-08T20:40:25Z",
-  "pulse_adjustment": -1.34,
+  "computed_at": "2026-12-08T20:46:54Z",
+  "pulse_adjustment": -1.33,
   "range": [
     -10.0,
     10.0
@@ -22,7 +22,7 @@
       "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261208204500.export.CSV.zip",
       "weight": 0.4,
       "status": "live",
-      "fetched_at": "2026-12-08T20:40:24Z",
+      "fetched_at": "2026-12-08T20:46:52Z",
       "raw_value": 12.8625,
       "raw_unit": "% (15分鐘衝突/抗議事件佔比)",
       "normalized_score": -0.1063,
@@ -45,7 +45,7 @@
       "source_url": "https://gamma-api.polymarket.com/markets",
       "weight": 0.35,
       "status": "live",
-      "fetched_at": "2026-12-08T20:40:24Z",
+      "fetched_at": "2026-12-08T20:46:53Z",
       "raw_value": 1.83,
       "raw_unit": "% (Yes 隱含機率)",
       "normalized_score": -0.3167,
@@ -86,13 +86,13 @@
       "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?interval=1d&range=5d",
       "weight": 0.25,
       "status": "live",
-      "fetched_at": "2026-12-08T20:40:25Z",
-      "raw_value": 0.81,
+      "fetched_at": "2026-12-08T20:46:54Z",
+      "raw_value": 0.84,
       "raw_unit": "% (24h 漲跌幅)",
-      "normalized_score": 0.0812,
-      "contribution": 0.2,
+      "normalized_score": 0.0845,
+      "contribution": 0.21,
       "details": {
-        "price_usd": 90.62,
+        "price_usd": 90.65,
         "scale_anchor_pct": 10.0,
         "formula": "clamp(change_pct / 10.0, -1.0, 1.0)"
       },
