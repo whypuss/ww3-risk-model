@@ -30,7 +30,7 @@ def create_snapshot(
     scenario: ScenarioData,
     model: Optional[WW3RiskModel] = None,
     computed_at: Optional[str] = None,
-    as_of_date: str = "2026-10-21",
+    as_of_date: Optional[str] = None,
     pulse_data: Optional[Dict[str, Any]] = None,
     pulse_path: Optional[Path | str] = "data/pulse_latest.json",
 ) -> Dict[str, Any]:
@@ -47,6 +47,8 @@ def create_snapshot(
 
     if not computed_at:
         computed_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if not as_of_date:
+        as_of_date = computed_at[:10]
 
     clean_ts = re.sub(r"[^0-9a-zA-Z]", "", computed_at)
     snapshot_id = f"snapshot_{scenario.id}_{clean_ts}"
@@ -166,7 +168,7 @@ def export_snapshot_to_file(
     scenario: ScenarioData,
     model: Optional[WW3RiskModel] = None,
     computed_at: Optional[str] = None,
-    as_of_date: str = "2026-10-21",
+    as_of_date: Optional[str] = None,
     pulse_data: Optional[Dict[str, Any]] = None,
     pulse_path: Optional[Path | str] = "data/pulse_latest.json",
 ) -> Dict[str, Any]:

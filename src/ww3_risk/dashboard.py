@@ -1023,20 +1023,27 @@ def render_protests_card_html(protests_data: Optional[Dict[str, Any]]) -> str:
             </div>
           </div>""")
 
-    # Build pre-rendered France detail for default state (summary + sources)
-    france_country = None
+    # Build pre-rendered default country detail (prefer France, fallback to top hotspot)
+    default_country = None
     for c in countries:
         if c.get("name_zh") == "法國":
-            france_country = c
+            default_country = c
             break
+    if default_country is None and countries:
+        default_country = countries[0]
+
+    default_country_name = default_country.get("name_zh", "法國") if default_country else "法國"
+    default_country_reg = default_country.get("region", "歐洲") if default_country else "歐洲"
+    default_lvl_zh = level_meta.get(default_country.get("level", "active"), level_meta["active"])["zh"] if default_country else "嚴重衝突"
+    default_ev_zh = evidence_meta.get(default_country.get("evidence", "single"), evidence_meta["single"])["zh"] if default_country else "多源核實"
 
     france_detail_html = ""
-    if france_country:
-        france_summary = france_country.get("summary", "")
+    if default_country:
+        france_summary = default_country.get("summary", "")
         if france_summary:
             france_detail_html += f'<div class="protest-inspector-summary">{html.escape(france_summary)}</div>'
         # Pre-render sources list (same structure as JS render)
-        sources = france_country.get("sources")
+        sources = default_country.get("sources")
         if isinstance(sources, list) and len(sources) > 0:
             sources_html = ['<div class="protest-source-list">',
                            f'<span class="protest-source-label">來源：</span>']
@@ -1077,10 +1084,19 @@ def render_protests_card_html(protests_data: Optional[Dict[str, Any]]) -> str:
             <div class="protest-hotspot-summary">{h_summary}</div>
           </div>""")
 
-    # Build Bottom: Scale Bars (萬人)
-    scale_max = 80
+    # Build Bottom: Scale Bars (dynamic max across range or scalar values)
+    scale_items = protests_data.get("scale_bars", [])
+    scale_candidates = []
+    for sb in scale_items:
+        if "max" in sb:
+            scale_candidates.append(float(sb["max"]))
+        elif "value" in sb:
+            scale_candidates.append(float(sb["value"]))
+    scale_max = max(scale_candidates) if scale_candidates else 80.0
+    if scale_max <= 0:
+        scale_max = 80.0
     scale_rows_html = []
-    for sb in protests_data.get("scale_bars", []):
+    for sb in scale_items:
         sb_name = sb.get("name_zh") or sb.get("country", "")
         sb_label = sb.get("label", "")
         if "min" in sb and "max" in sb:
@@ -1166,14 +1182,14 @@ def render_protests_card_html(protests_data: Optional[Dict[str, Any]]) -> str:
         <div class="protest-kpi-card">
           <div class="protest-kpi-label">單週抗議與集會事件 (WEEKLY EVENTS)</div>
           <div class="protest-kpi-val" id="protests-weekly-val" data-value="{weekly_val}" style="color:var(--color-red);">{weekly_val_fmt}</div>
-          <div class="protest-kpi-fine">來源：{weekly_source}</div>
-          <div class="protest-kpi-caveat">口徑：{weekly_caveat}</div>
+          <div class="protest-kpi-fine" id="protests-weekly-source">來源：{weekly_source}</div>
+          <div class="protest-kpi-caveat" id="protests-weekly-caveat">口徑：{weekly_caveat}</div>
         </div>
 
         <div class="protest-kpi-card">
           <div class="protest-kpi-label">具名國家／地區數 (NAMED COUNTRIES)</div>
           <div class="protest-kpi-val" id="protests-country-count" data-count="{country_count}" style="color:var(--color-orange);">{country_count}</div>
-          <div class="protest-kpi-fine">由 countries 陣列動態實計（{reg_summary_str}）</div>
+          <div class="protest-kpi-fine" id="protests-region-summary">由 countries 陣列動態實計（{reg_summary_str}）</div>
           <div class="protest-kpi-caveat">僅列已核實具名國家，嚴禁無來源湊數</div>
         </div>
 
@@ -1195,26 +1211,26 @@ def render_protests_card_html(protests_data: Optional[Dict[str, Any]]) -> str:
           </div>
 
           <!-- 3-Level Color Legend + Unlisted Grey -->
-          <div class="protest-legend-row">
+          <div class="protest-legend-row" id="protests-legend-row">
             <span class="protest-legend-item"><span class="protest-legend-swatch swatch-severe"></span>嚴重衝突＝紅 ({lvl_counts['severe']}國)</span>
             <span class="protest-legend-item"><span class="protest-legend-swatch swatch-large"></span>大規模示威＝橙 ({lvl_counts['large']}國)</span>
             <span class="protest-legend-item"><span class="protest-legend-swatch swatch-active"></span>有抗議活動＝黃 ({lvl_counts['active']}國)</span>
             <span class="protest-legend-item"><span class="protest-legend-swatch swatch-unlisted"></span>未列名＝灰（名單外不標示抗議色）</span>
           </div>
 
-          <div class="protest-regions-container">
+          <div class="protest-regions-container" id="protests-regions-container">
             {"".join(region_blocks_html)}
           </div>
 
           <div class="protest-unlisted-note">
             <span class="protest-legend-swatch swatch-unlisted" style="display:inline-block;vertical-align:middle;margin-right:6px;"></span>
-            <strong>未列名地區（灰階預設）：</strong>圖表僅標示上述 {country_count} 個名單內國家/地區，名單外國家一律保持灰階，不繪製抗議色。
+            <strong>未列名地區（灰階預設）：</strong>圖表僅標示上述 <span id="protests-unlisted-cnt">{country_count}</span> 個名單內國家/地區，名單外國家一律保持灰階，不繪製抗議色。
           </div>
 
           <!-- Interactive Country Inspector (Hover / Click target) -->
           <div class="protest-inspector" id="protest-country-inspector">
             <span class="protest-inspector-tag">證據檢視</span>
-            <span id="protest-inspector-text">將游標移至或點擊上方任一國家，即可檢視該國之抗議強度、事件簡述與來源連結（預設：法國 · 歐洲 · 嚴重衝突 · 多源核實）。</span>
+            <span id="protest-inspector-text">將游標移至或點擊上方任一國家，即可檢視該國之抗議強度、事件簡述與來源連結（預設：{default_country_name} · {default_country_reg} · {default_lvl_zh} · {default_ev_zh}）。</span>
             <div id="protest-inspector-detail">
               {france_detail_html}
             </div>
@@ -1245,10 +1261,10 @@ def render_protests_card_html(protests_data: Optional[Dict[str, Any]]) -> str:
         <!-- Right: Top 5 Hotspots -->
         <div class="protest-subcard">
           <div class="protest-subhead">
-            <span class="protest-subtitle-strong">歐洲五大重點熱點國家動態 (Hotspots)</span>
-            <span class="panel-tag">5 KEY HOTSPOTS &amp; FOLLOW-UP DATES</span>
+            <span class="protest-subtitle-strong">全球五大重點熱點國家動態 (Top 5 Hotspots)</span>
+            <span class="panel-tag">5 KEY HOTSPOTS &amp; AUTO-TRACKED</span>
           </div>
-          <div class="protest-hotspots-list">
+          <div class="protest-hotspots-list" id="protests-hotspots-list">
             {"".join(hotspot_cards_html)}
           </div>
         </div>
@@ -1259,10 +1275,10 @@ def render_protests_card_html(protests_data: Optional[Dict[str, Any]]) -> str:
         <!-- 1. Scale Bars -->
         <div class="protest-subcard">
           <div class="protest-subhead">
-            <span class="protest-subtitle-strong">主要集會動員規模對比（單位：萬人）</span>
+            <span class="protest-subtitle-strong">主要熱點動員／事件規模對比</span>
             <span class="panel-tag">VERBATIM SOURCE LABELS</span>
           </div>
-          <div class="protest-scale-list">
+          <div class="protest-scale-list" id="protests-scale-list">
             {"".join(scale_rows_html)}
           </div>
         </div>
@@ -1284,10 +1300,10 @@ def render_protests_card_html(protests_data: Optional[Dict[str, Any]]) -> str:
         <!-- 3. 4-Station Timeline -->
         <div class="protest-subcard">
           <div class="protest-subhead">
-            <span class="protest-subtitle-strong">近期爆發與已公佈行動時間軸</span>
+            <span class="protest-subtitle-strong">近期監測與行動時間軸</span>
             <span class="panel-tag">4 KEY TIMELINE NODES</span>
           </div>
-          <div class="protest-timeline-track">
+          <div class="protest-timeline-track" id="protests-timeline-track">
             {"".join(timeline_html)}
           </div>
         </div>
@@ -1298,15 +1314,15 @@ def render_protests_card_html(protests_data: Optional[Dict[str, Any]]) -> str:
             <span class="protest-subtitle-strong">關鍵宏觀觀察與證據分級統計</span>
             <span class="panel-tag">DYNAMICALLY COUNTED BY EVIDENCE</span>
           </div>
-          <ul class="protest-obs-list">
+          <ul class="protest-obs-list" id="protests-obs-list">
             {"".join(obs_html)}
           </ul>
           <div class="protest-ev-stats-box" id="protests-evidence-stats">
             <div style="font-size:0.74rem;font-weight:700;color:var(--text-bright);margin-bottom:6px;display:flex;justify-content:space-between;">
               <span>具名國家證據分級統計（由 countries 陣列實計）</span>
-              <span style="font-family:var(--font-mono);color:var(--text-muted);">共 {country_count} 國</span>
+              <span id="protests-ev-total" style="font-family:var(--font-mono);color:var(--text-muted);">共 {country_count} 國</span>
             </div>
-            <div class="protest-ev-bar">
+            <div class="protest-ev-bar" id="protests-ev-bar">
               <div style="flex:{ver_c};background:#10b981;" title="多源核實 (verified)：{ver_c} 國"></div>
               <div style="flex:{sin_c};background:#38bdf8;" title="單一來源 (single)：{sin_c} 國"></div>
               <div style="flex:{unv_c};background:#eab308;" title="待驗證 (unverified)：{unv_c} 國"></div>
@@ -1403,6 +1419,7 @@ def build_dashboard_html(data: Dict[str, Any], ui_step: int = 5, api_base: Optio
         stale_cnt = dq.get("stale_count", 33)
         missing_cnt = dq.get("missing_count", 0)
         total_ind_cnt = dq.get("total_indicators", 36)
+        audited_as_of = dq.get("as_of_date") or str(data.get("metadata", {}).get("generated_at", ""))[:10] or "2026-10-21"
 
         ver_cnt = ev_dist.get("verified", 8)
         inf_cnt = ev_dist.get("inference", 21)
@@ -1477,7 +1494,7 @@ def build_dashboard_html(data: Dict[str, Any], ui_step: int = 5, api_base: Optio
           <div class="panel-title">
             <span>數據品質與審計新鮮度 (Data Quality &amp; Freshness Audit)</span>
           </div>
-          <span class="panel-tag">AUDITED AS OF 2026-10-21</span>
+          <span class="panel-tag" id="quality-audited-tag">AUDITED AS OF {audited_as_of}</span>
         </div>
         
         <div class="quality-metric-row">
@@ -1930,7 +1947,7 @@ def build_dashboard_html(data: Dict[str, Any], ui_step: int = 5, api_base: Optio
             search_blob = f"{ind['layer']} {ind['id']} {ind['name']} {ind.get('name_en', '')} {src_name} {raw_val} {norm_method}".replace('"', '&quot;')
 
             indicator_rows.append(f"""
-            <tr class="ind-row" data-layer="{ind['layer']}" data-search="{search_blob}">
+            <tr class="ind-row" data-indicator-id="{ind['id']}" data-layer="{ind['layer']}" data-search="{search_blob}">
               <td><span class="layer-code">{ind['layer']}</span></td>
               <td>
                 <div style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700;color:var(--accent-cyan);"><code>{ind['id']}</code></div>
@@ -1939,9 +1956,9 @@ def build_dashboard_html(data: Dict[str, Any], ui_step: int = 5, api_base: Optio
               </td>
               <td>
                 <div style="display:flex;align-items:center;gap:6px;">
-                  <span style="font-family:var(--font-mono);font-weight:700;color:{v_color};width:36px;font-size:0.85rem;">{v:.1f}</span>
+                  <span class="ind-score-val" style="font-family:var(--font-mono);font-weight:700;color:{v_color};width:36px;font-size:0.85rem;">{v:.1f}</span>
                   <div class="progress-track" style="width:50px;height:6px;">
-                    <div class="progress-fill" style="width:{v}%;background:{v_color};"></div>
+                    <div class="progress-fill ind-score-fill" style="width:{v}%;background:{v_color};"></div>
                   </div>
                 </div>
                 <div style="font-size:0.68rem;color:var(--text-dim);font-family:var(--font-mono);margin-top:2px;">權重 x{ind['weight']:.1f}</div>
@@ -1953,13 +1970,13 @@ def build_dashboard_html(data: Dict[str, Any], ui_step: int = 5, api_base: Optio
               <td>
                 <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
                   {ev_badge}
-                  {status_badge}
+                  <span class="ind-status-slot">{status_badge}</span>
                 </div>
               </td>
               <td>
                 <div class="cell-source">{src_name}</div>
-                <div class="cell-date">發布：{pub_date}</div>
-                <div class="cell-date">核對：{last_chk}</div>
+                <div class="cell-date ind-pub-date">發布：{pub_date}</div>
+                <div class="cell-date ind-chk-date">核對：{last_chk}</div>
               </td>
               <td>
                 <div class="cell-norm">{norm_method}</div>
@@ -4977,7 +4994,7 @@ def build_dashboard_html(data: Dict[str, Any], ui_step: int = 5, api_base: Optio
         }
       }
 
-      // 8. Update Data Quality Card
+      // 8. Update Data Quality Card & Audit Date Tag
       if (dataStatus) {
         const qComp = document.getElementById('quality-comp-pct');
         if (qComp && typeof dataStatus.completeness_pct === 'number') {
@@ -4986,11 +5003,73 @@ def build_dashboard_html(data: Dict[str, Any], ui_step: int = 5, api_base: Optio
         const qFresh = document.getElementById('quality-freshness-val');
         if (qFresh && dataStatus.fresh_count !== undefined && dataStatus.stale_count !== undefined) {
           qFresh.textContent = dataStatus.fresh_count + ' Fresh / ' + dataStatus.stale_count + ' Stale';
+          qFresh.style.color = dataStatus.fresh_count >= dataStatus.stale_count ? 'var(--color-green)' : 'var(--color-yellow)';
         }
         const qMissing = document.getElementById('quality-missing-val');
         if (qMissing && dataStatus.missing_count !== undefined) {
           qMissing.textContent = dataStatus.missing_count + ' 項';
         }
+        const qAudited = document.getElementById('quality-audited-tag');
+        if (qAudited && dataStatus.last_computed) {
+          qAudited.textContent = 'AUDITED AS OF ' + String(dataStatus.last_computed).slice(0, 10);
+        }
+      }
+
+      // 9. Dynamically refresh 36-indicator inventory table rows from /api/risk/layers
+      if (layersData && layersData.layers) {
+        const obsMap = {};
+        for (const group of Object.values(layersData.layers)) {
+          if (group && Array.isArray(group.indicators)) {
+            for (const ind of group.indicators) {
+              if (ind && ind.id) obsMap[ind.id] = ind;
+            }
+          }
+        }
+        document.querySelectorAll('#indicators-tbody tr.ind-row[data-indicator-id]').forEach(row => {
+          const id = row.getAttribute('data-indicator-id');
+          const obs = obsMap[id];
+          if (!obs) return;
+          const sc = Number(obs.normalized_score);
+          if (!Number.isNaN(sc)) {
+            let color = 'var(--color-green)';
+            if (sc >= 85) color = 'var(--color-red)';
+            else if (sc >= 70) color = 'var(--color-orange)';
+            else if (sc >= 50) color = 'var(--color-yellow)';
+            const scEl = row.querySelector('.ind-score-val');
+            const fillEl = row.querySelector('.ind-score-fill');
+            if (scEl) { scEl.textContent = sc.toFixed(1); scEl.style.color = color; }
+            if (fillEl) { fillEl.style.width = sc + '%'; fillEl.style.background = color; }
+          }
+          const rawEl = row.querySelector('.cell-raw');
+          if (rawEl && obs.raw_value !== undefined && obs.raw_value !== null) {
+            rawEl.textContent = String(obs.raw_value);
+          }
+          const unitEl = row.querySelector('.cell-unit');
+          if (unitEl && obs.raw_unit) {
+            unitEl.textContent = String(obs.raw_unit);
+          }
+          const srcEl = row.querySelector('.cell-source');
+          if (srcEl && obs.source_name) {
+            srcEl.textContent = String(obs.source_name);
+          }
+          const pubEl = row.querySelector('.ind-pub-date');
+          if (pubEl && obs.publication_date) {
+            pubEl.textContent = '發布：' + obs.publication_date;
+          }
+          const chkEl = row.querySelector('.ind-chk-date');
+          if (chkEl && obs.last_checked) {
+            chkEl.textContent = '核對：' + obs.last_checked;
+          }
+          const stSlot = row.querySelector('.ind-status-slot');
+          if (stSlot) {
+            if (obs.is_stale) {
+              const days = obs.stale_after_days || 365;
+              stSlot.innerHTML = '<span class="status-badge status-stale">STALE (' + days + 'd)</span>';
+            } else {
+              stSlot.innerHTML = '<span class="status-badge status-fresh">FRESH · 即時</span>';
+            }
+          }
+        });
       }
     }
 
@@ -5057,9 +5136,10 @@ def build_dashboard_html(data: Dict[str, Any], ui_step: int = 5, api_base: Optio
           const label = name === "baltic" ? "波羅的海" : name === "black_sea" ? "黑海" : name === "persian_gulf" ? "波斯灣" : name === "taiwan_strait" ? "台海" : name;
           boxesHtml += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);"><span>${label}</span><strong style="font-family:var(--font-mono);">${visible}</strong></div>`;
         }
+        const srcTag = payload.source === "adsb.fi" ? "（ADSB.fi 即時備援）" : "";
         valueEl.innerHTML = `
           <div style="font-size:1.8rem;font-weight:700;font-family:var(--font-mono);color:var(--accent-cyan);">${total}</div>
-          <div style="font-size:0.75rem;color:var(--text-dim);margin-top:4px;">總可見航機數</div>
+          <div style="font-size:0.75rem;color:var(--text-dim);margin-top:4px;">總可見航機數 ${srcTag}</div>
           <div style="margin-top:8px;font-size:0.8rem;">${boxesHtml}</div>
         `;
       } else if (feedId === "hormuz" && payload) {
@@ -5081,8 +5161,9 @@ def build_dashboard_html(data: Dict[str, Any], ui_step: int = 5, api_base: Optio
           <div style="margin-top:8px;font-size:0.8rem;">可見船數: <strong style="font-family:var(--font-mono);">${vessels}</strong> · 健康度: ${health}</div>
         `;
       } else if (feedId === "polymarket" && payload) {
-        // Polymarket is handled separately via WebSocket + /api/feeds/polymarket
-        valueEl.innerHTML = '<div style="text-align:center;color:var(--text-dim);padding:12px;">由 WebSocket 即時更新</div>';
+        const avgPct = payload.avg_yes_pct !== undefined ? payload.avg_yes_pct + "%" : "—";
+        const mCnt = payload.market_count || (Array.isArray(payload.markets) ? payload.markets.length : 0);
+        valueEl.innerHTML = '<div style="text-align:center;color:var(--accent-cyan);font-family:var(--font-mono);padding:6px;">監測 ' + mCnt + ' 市場 · 均價 ' + avgPct + '</div>';
       } else if (status === "never_fetched") {
         valueEl.innerHTML = '<div style="text-align:center;color:var(--text-dim);padding:12px;">尚未抓取</div>';
       } else if (error) {
@@ -5248,15 +5329,223 @@ def build_dashboard_html(data: Dict[str, Any], ui_step: int = 5, api_base: Optio
       };
     }
 
-    // Initialize feeds fetching after API data is applied
+    // Dynamically refresh Global Protest Activity Monitor from /api/protests/latest
+    function escapeHtmlStr(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyProtestsData(protests) {
+      if (!protests || !Array.isArray(protests.countries) || protests.countries.length === 0) return;
+      if (window.WW3_MODEL_DATA) {
+        window.WW3_MODEL_DATA.protests = protests;
+      }
+      const sec = document.getElementById("protests-monitor-section");
+      if (sec) {
+        sec.style.display = "";
+        sec.setAttribute("data-protests-status", "loaded");
+        if (protests.as_of) sec.setAttribute("data-as-of", protests.as_of);
+      }
+      const cutoffEl = document.getElementById("protests-cutoff-badge");
+      if (cutoffEl) {
+        cutoffEl.textContent = "數據截點：" + (protests.as_of || "") + " · " + (protests.note || "GDELT 2.0 自動更新");
+      }
+      const weekly = protests.weekly_events || {};
+      const wkEl = document.getElementById("protests-weekly-val");
+      if (wkEl && weekly.value !== undefined) {
+        wkEl.textContent = Number(weekly.value).toLocaleString("en-US");
+        wkEl.setAttribute("data-value", String(weekly.value));
+      }
+      const wkSrc = document.getElementById("protests-weekly-source");
+      if (wkSrc && weekly.source) wkSrc.textContent = "來源：" + weekly.source;
+      const wkCav = document.getElementById("protests-weekly-caveat");
+      if (wkCav && weekly.caveat) wkCav.textContent = "口徑：" + weekly.caveat;
+
+      const countries = protests.countries;
+      const cntEl = document.getElementById("protests-country-count");
+      if (cntEl) {
+        cntEl.textContent = String(countries.length);
+        cntEl.setAttribute("data-count", String(countries.length));
+      }
+      const unlistedCnt = document.getElementById("protests-unlisted-cnt");
+      if (unlistedCnt) unlistedCnt.textContent = String(countries.length);
+
+      const levelMeta = {
+        severe: { zh: "嚴重衝突", cls: "protest-lvl-severe" },
+        large: { zh: "大規模示威", cls: "protest-lvl-large" },
+        active: { zh: "有抗議活動", cls: "protest-lvl-active" },
+      };
+      const evMeta = {
+        verified: { zh: "多源核實", cls: "protest-ev-verified" },
+        single: { zh: "單一來源", cls: "protest-ev-single" },
+        unverified: { zh: "待驗證", cls: "protest-ev-unverified" },
+      };
+      const lvlCounts = { severe: 0, large: 0, active: 0 };
+      const evCounts = { verified: 0, single: 0, unverified: 0 };
+      const regionOrder = ["歐洲", "美洲", "非洲", "亞洲/中東"];
+      const regionGroups = {};
+      for (const r of regionOrder) regionGroups[r] = [];
+      for (const c of countries) {
+        const l = c.level || "active";
+        const e = c.evidence || "single";
+        const r = c.region || "其他";
+        lvlCounts[l] = (lvlCounts[l] || 0) + 1;
+        evCounts[e] = (evCounts[e] || 0) + 1;
+        if (!regionGroups[r]) regionGroups[r] = [];
+        regionGroups[r].push(c);
+      }
+
+      const regSumEl = document.getElementById("protests-region-summary");
+      if (regSumEl) {
+        const parts = Object.entries(regionGroups)
+          .filter(([, arr]) => arr.length > 0)
+          .map(([r, arr]) => r + " " + arr.length);
+        regSumEl.textContent = "由 countries 陣列動態實計（" + parts.join(" · ") + "）";
+      }
+
+      const legendEl = document.getElementById("protests-legend-row");
+      if (legendEl) {
+        legendEl.innerHTML =
+          '<span class="protest-legend-item"><span class="protest-legend-swatch swatch-severe"></span>嚴重衝突＝紅 (' + lvlCounts.severe + '國)</span>' +
+          '<span class="protest-legend-item"><span class="protest-legend-swatch swatch-large"></span>大規模示威＝橙 (' + lvlCounts.large + '國)</span>' +
+          '<span class="protest-legend-item"><span class="protest-legend-swatch swatch-active"></span>有抗議活動＝黃 (' + lvlCounts.active + '國)</span>' +
+          '<span class="protest-legend-item"><span class="protest-legend-swatch swatch-unlisted"></span>未列名＝灰（名單外不標示抗議色）</span>';
+      }
+
+      const regContainer = document.getElementById("protests-regions-container");
+      if (regContainer) {
+        let html = "";
+        for (const [regName, items] of Object.entries(regionGroups)) {
+          if (!items.length) continue;
+          let chips = "";
+          for (const c of items) {
+            const li = levelMeta[c.level] || levelMeta.active;
+            const ei = evMeta[c.evidence] || evMeta.single;
+            const cn = escapeHtmlStr(c.name_zh);
+            const rn = escapeHtmlStr(regName);
+            const nt = escapeHtmlStr(c.note || "");
+            chips += '<button type="button" class="protest-country-chip ' + li.cls + '"' +
+              ' data-country="' + cn + '" data-region="' + rn + '"' +
+              ' data-level="' + escapeHtmlStr(c.level || "active") + '" data-level-zh="' + li.zh + '"' +
+              ' data-evidence="' + escapeHtmlStr(c.evidence || "single") + '" data-evidence-zh="' + ei.zh + '"' +
+              ' data-note="' + nt + '"' +
+              ' onclick="openProtestCountryModal(this)" onmouseenter="selectProtestCountry(this)">' +
+              '<span class="protest-chip-dot"></span>' +
+              '<span class="protest-chip-name">' + cn + '</span>' +
+              '<span class="protest-chip-ev ' + ei.cls + '">' + ei.zh + '</span>' +
+              '</button>';
+          }
+          html += '<div class="protest-region-box"><div class="protest-region-head">' +
+            '<span class="protest-region-title">' + escapeHtmlStr(regName) + '</span>' +
+            '<span class="protest-region-cnt">' + items.length + ' 國</span>' +
+            '</div><div class="protest-chips-wrap">' + chips + '</div></div>';
+        }
+        regContainer.innerHTML = html;
+      }
+
+      const hsEl = document.getElementById("protests-hotspots-list");
+      if (hsEl && Array.isArray(protests.hotspots)) {
+        hsEl.innerHTML = protests.hotspots.map(h => {
+          const name = escapeHtmlStr(h.name_zh || h.country || "");
+          const flag = escapeHtmlStr(h.flag || "🚩");
+          const sum = escapeHtmlStr(h.summary || "");
+          const nextHtml = h.next
+            ? '<div class="protest-next-badge">📅 跟進：' + escapeHtmlStr(h.next) + '</div>'
+            : '<div class="protest-next-badge protest-next-null">暫無已公佈跟進日期</div>';
+          return '<div class="protest-hotspot-item"><div class="protest-hotspot-top">' +
+            '<span class="protest-hotspot-country"><span class="protest-flag">' + flag + '</span> ' + name + '</span>' +
+            nextHtml + '</div><div class="protest-hotspot-summary">' + sum + '</div></div>';
+        }).join("");
+      }
+
+      const sbEl = document.getElementById("protests-scale-list");
+      if (sbEl && Array.isArray(protests.scale_bars)) {
+        const maxVal = Math.max(1, ...protests.scale_bars.map(s => Number(s.max !== undefined ? s.max : (s.value || 0))));
+        sbEl.innerHTML = protests.scale_bars.map(sb => {
+          const name = escapeHtmlStr(sb.name_zh || sb.country || "");
+          const lbl = escapeHtmlStr(sb.label || "");
+          const val = Number(sb.max !== undefined ? sb.max : (sb.value || 0));
+          const rem = Math.max(0, maxVal - val);
+          return '<div class="protest-scale-row"><div class="protest-scale-head">' +
+            '<span class="protest-scale-country">' + name + '</span>' +
+            '<span class="protest-scale-label">' + lbl + '</span></div>' +
+            '<div class="protest-scale-track"><div class="protest-scale-fill-single" style="flex:' + val + ';"></div><div style="flex:' + rem + ';"></div></div></div>';
+        }).join("");
+      }
+
+      const thEl = document.getElementById("protests-themes-list");
+      if (thEl && Array.isArray(protests.themes)) {
+        thEl.innerHTML = protests.themes.map((th, idx) =>
+          '<div class="protest-theme-item"><span class="protest-theme-rank">0' + (idx + 1) + '</span>' +
+          '<span class="protest-theme-name">' + escapeHtmlStr(th) + '</span>' +
+          '<span class="protest-theme-tag">核心定性訴求</span></div>'
+        ).join("");
+      }
+
+      const tlEl = document.getElementById("protests-timeline-track");
+      if (tlEl && Array.isArray(protests.timeline)) {
+        tlEl.innerHTML = protests.timeline.map(st =>
+          '<div class="protest-tl-node"><div class="protest-tl-dot"></div>' +
+          '<div class="protest-tl-date">' + escapeHtmlStr(st.date || "") + '</div>' +
+          '<div class="protest-tl-label">' + escapeHtmlStr(st.label || "") + '</div></div>'
+        ).join("");
+      }
+
+      const obsEl = document.getElementById("protests-obs-list");
+      if (obsEl && Array.isArray(protests.key_observations)) {
+        obsEl.innerHTML = protests.key_observations.map(o => '<li class="protest-obs-item">' + escapeHtmlStr(o) + '</li>').join("");
+      }
+
+      const evTot = document.getElementById("protests-ev-total");
+      if (evTot) evTot.textContent = "共 " + countries.length + " 國";
+      const evBar = document.getElementById("protests-ev-bar");
+      if (evBar) {
+        evBar.innerHTML =
+          '<div style="flex:' + evCounts.verified + ';background:#10b981;"></div>' +
+          '<div style="flex:' + evCounts.single + ';background:#38bdf8;"></div>' +
+          '<div style="flex:' + evCounts.unverified + ';background:#eab308;"></div>';
+      }
+      const evV = document.getElementById("protests-ev-verified-cnt");
+      const evS = document.getElementById("protests-ev-single-cnt");
+      const evU = document.getElementById("protests-ev-unverified-cnt");
+      if (evV) evV.textContent = String(evCounts.verified);
+      if (evS) evS.textContent = String(evCounts.single);
+      if (evU) evU.textContent = String(evCounts.unverified);
+
+      const defaultChip = document.querySelector('.protest-country-chip[data-country="法國"]') || document.querySelector('.protest-country-chip');
+      if (defaultChip && window.selectProtestCountry) {
+        window.selectProtestCountry(defaultChip);
+      }
+    }
+
+    async function fetchProtestsLatest() {
+      const api = window.WW3_API_BASE;
+      if (!api) return;
+      try {
+        const resp = await fetch(api + "/api/protests/latest", { signal: AbortSignal.timeout(5000) });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data && data.available && data.protests) {
+          applyProtestsData(data.protests);
+        }
+      } catch (e) {
+        console.warn("Failed to fetch /api/protests/latest:", e);
+      }
+    }
+
+    // Initialize feeds & live protests fetching after API data is applied
     const originalApplyApiData = window.applyApiData;
     window.applyApiData = function(latest, layersData, dataStatus, historyDaily) {
       if (originalApplyApiData) {
         originalApplyApiData(latest, layersData, dataStatus, historyDaily);
       }
-      // Fetch live feeds
+      // Fetch live feeds & latest protests snapshot
       fetchFeedsLatest();
       fetchPolymarketAndInitWs();
+      fetchProtestsLatest();
     };
 
     // If no API base, still show "connecting..." state for feeds
@@ -5459,8 +5748,8 @@ def build_dashboard_html(data: Dict[str, Any], ui_step: int = 5, api_base: Optio
       if (!embeddedProtests || !Array.isArray(embeddedProtests.countries) || embeddedProtests.countries.length === 0) {
         sec.style.display = 'none';
       } else {
-        // Default: render France details on load
-        const franceChip = sec.querySelector('.protest-country-chip[data-country="法國"]');
+        // Default: render France details on load, or first available country
+        const franceChip = sec.querySelector('.protest-country-chip[data-country="法國"]') || sec.querySelector('.protest-country-chip');
         if (franceChip) {
           window.selectProtestCountry(franceChip);
         }

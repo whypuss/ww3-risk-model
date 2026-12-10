@@ -68,7 +68,7 @@ def fetch_worldbank_indicator(
     timeout: int = 15,
 ) -> Optional[Dict[str, Any]]:
     """Fetch time series data from World Bank API v2."""
-    url = f"http://api.worldbank.org/v2/country/{country}/indicator/{indicator_code}?format=json&date={date_range}&per_page=15"
+    url = f"https://api.worldbank.org/v2/country/{country}/indicator/{indicator_code}?format=json&date={date_range}&per_page=15"
     req = urllib.request.Request(
         url,
         headers={
@@ -81,6 +81,8 @@ def fetch_worldbank_indicator(
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             if not isinstance(data, list) or len(data) < 2 or not data[1]:
+                if indicator_code == "SI.POV.GINI" and country == "WLD":
+                    return _fetch_major_economy_gini_fallback(date_range=date_range, timeout=timeout)
                 return None
 
             records = data[1]
@@ -96,9 +98,52 @@ def fetch_worldbank_indicator(
                         "value": float(r.get("value")),
                         "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     }
+            if indicator_code == "SI.POV.GINI" and country == "WLD":
+                return _fetch_major_economy_gini_fallback(date_range=date_range, timeout=timeout)
             return None
     except Exception as e:
         # Return none on failure or timeout; callers handle gracefully
+        return None
+
+
+def _fetch_major_economy_gini_fallback(
+    date_range: str = "2018:2026",
+    timeout: int = 18,
+) -> Optional[Dict[str, Any]]:
+    """World Bank does not publish a WLD aggregate for SI.POV.GINI; average major economies."""
+    majors = "USA;CHN;IND;BRA;DEU;GBR;FRA;IDN;MEX;ZAF"
+    url = f"https://api.worldbank.org/v2/country/{majors}/indicator/SI.POV.GINI?format=json&date={date_range}&per_page=100"
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "ww3-risk-fetcher/0.4.0", "Accept": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            if not isinstance(data, list) or len(data) < 2 or not data[1]:
+                return None
+            latest_by_country: Dict[str, tuple[str, float]] = {}
+            for r in data[1]:
+                if r.get("value") is None:
+                    continue
+                iso = r.get("countryiso3code") or (r.get("country") or {}).get("id")
+                yr = str(r.get("date", ""))
+                if iso and (iso not in latest_by_country or yr > latest_by_country[iso][0]):
+                    latest_by_country[iso] = (yr, float(r["value"]))
+            if not latest_by_country:
+                return None
+            avg_val = round(sum(v for _, v in latest_by_country.values()) / len(latest_by_country), 2)
+            max_yr = max(y for y, _ in latest_by_country.values())
+            return {
+                "indicator_id": "SI.POV.GINI",
+                "indicator_value": f"Gini index (major {len(latest_by_country)}-economy mean)",
+                "country_id": "MAJOR10",
+                "country_value": "Major 10 Economies Mean",
+                "year": max_yr,
+                "value": avg_val,
+                "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            }
+    except Exception:
         return None
 
 

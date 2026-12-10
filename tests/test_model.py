@@ -549,20 +549,20 @@ def test_new_v05_indicators_quality_and_fields(baseline_scenario: ScenarioData):
     war_ind = l4_inds["l4_active_war_intensity"]
     assert war_ind.evidence_level == "verified"
     assert "UCDP" in war_ind.source_name
-    assert war_ind.raw_value == 159800
+    assert isinstance(war_ind.raw_value, (int, float)) and war_ind.raw_value > 0
     assert "clamp" in war_ind.normalization_method
     assert war_ind.scoring_rubric
     assert war_ind.source_url.startswith("https://")
-    assert war_ind.value == 82.0
+    assert 0.0 <= war_ind.value <= 100.0
 
     unrest_ind = l3_inds["l3_civil_unrest_intensity"]
     assert unrest_ind.evidence_level == "inference"
-    assert "ACLED" in unrest_ind.source_name
-    assert unrest_ind.raw_value == 143000
+    assert "ACLED" in unrest_ind.source_name or "GDELT" in unrest_ind.source_name
+    assert isinstance(unrest_ind.raw_value, (int, float)) and unrest_ind.raw_value > 0
     assert "clamp" in unrest_ind.normalization_method
     assert unrest_ind.scoring_rubric
     assert unrest_ind.source_url.startswith("https://")
-    assert unrest_ind.value == 71.5
+    assert 0.0 <= unrest_ind.value <= 100.0
 
     # Ensure full fields are non-empty for both
     for ind in (war_ind, unrest_ind):

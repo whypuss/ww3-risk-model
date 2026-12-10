@@ -260,11 +260,110 @@ def fetch_gdelt_conflict(mock_data: Optional[Dict[str, Any]] = None) -> Dict[str
     return signal_info
 
 
+POLYMARKET_DISCOVERY_URL = (
+    "https://gamma-api.polymarket.com/events"
+    "?active=true&closed=false&limit=40&order=volume24hr&ascending=false&tag_slug=geopolitics"
+)
+POLYMARKET_WAR_INCLUDE = (
+    "clash",
+    "invade",
+    "invasion",
+    "military",
+    "war ",
+    "war?",
+    "troops",
+    "nuclear",
+    "strike",
+    "conflict",
+    "blockade",
+)
+POLYMARKET_WAR_EXCLUDE = (
+    "ceasefire",
+    "peace",
+    "election",
+    "prime minister",
+    "president",
+    "minister",
+    "nominee",
+    "counter-strike",
+    "dota",
+    "esports",
+)
+
+
+def _is_market_active(m_data: Dict[str, Any], now_utc: datetime) -> bool:
+    if m_data.get("closed") is True:
+        return False
+    if m_data.get("active") is False:
+        return False
+    end_str = m_data.get("endDate") or m_data.get("end_date_iso")
+    if end_str and isinstance(end_str, str):
+        try:
+            end_dt = datetime.fromisoformat(end_str.replace("Z", "+00:00"))
+            if end_dt.tzinfo is None:
+                end_dt = end_dt.replace(tzinfo=timezone.utc)
+            if end_dt < now_utc:
+                return False
+        except Exception:
+            pass
+    return True
+
+
+def _discover_fallback_polymarket_markets(
+    existing_ids: set[str],
+    needed: int,
+    now_utc: datetime,
+) -> List[Dict[str, Any]]:
+    """Auto-discover active high-volume geopolitical conflict markets if defaults expire."""
+    discovered: List[Dict[str, Any]] = []
+    if needed <= 0:
+        return discovered
+    try:
+        raw_bytes = http_get(POLYMARKET_DISCOVERY_URL, timeout=8)
+        events = json.loads(raw_bytes.decode("utf-8"))
+        if not isinstance(events, list):
+            return discovered
+        for ev in events:
+            for m_data in ev.get("markets", []):
+                mid = str(m_data.get("id", ""))
+                if not mid or mid in existing_ids:
+                    continue
+                if not _is_market_active(m_data, now_utc):
+                    continue
+                q = str(m_data.get("question") or "")
+                ql = q.lower()
+                if any(ex in ql for ex in POLYMARKET_WAR_EXCLUDE):
+                    continue
+                if not any(inc in ql for inc in POLYMARKET_WAR_INCLUDE):
+                    continue
+                prices = m_data.get("outcomePrices")
+                if isinstance(prices, str):
+                    prices = json.loads(prices)
+                yes_price = float(prices[0]) if prices and len(prices) > 0 else None
+                if yes_price is None or not (0.0 <= yes_price <= 1.0):
+                    continue
+                short = q.split("?")[0][:42].strip()
+                discovered.append({
+                    "id": mid,
+                    "question": q,
+                    "short": short,
+                    "yes_price": yes_price,
+                    "volume": float(m_data.get("volume", 0.0)),
+                    "auto_discovered": True,
+                })
+                existing_ids.add(mid)
+                if len(discovered) >= needed:
+                    return discovered
+    except Exception:
+        pass
+    return discovered
+
+
 def fetch_polymarket_war_risk(mock_data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Fetch active war and conflict risk market probabilities from Polymarket Gamma API.
 
-    Monitors a curated basket of acute geopolitical conflict markets.
-    Averages Yes implied probabilities and standardizes into [-1.0, 1.0].
+    Monitors a curated basket of acute geopolitical conflict markets and automatically
+    rolls expired/closed contracts into active geopolitics conflict markets.
     """
     signal_info = {
         "signal_id": "polymarket_war_risk",
@@ -287,17 +386,22 @@ def fetch_polymarket_war_risk(mock_data: Optional[Dict[str, Any]] = None) -> Dic
         if mock_data is not None:
             market_results = mock_data.get("markets", [])
         else:
+            now_utc = datetime.now(timezone.utc)
+            seen_ids: set[str] = set()
             for item in POLYMARKET_MARKETS:
                 mid = item["id"]
                 url = f"https://gamma-api.polymarket.com/markets/{mid}"
                 try:
                     raw_bytes = http_get(url, timeout=8)
                     m_data = json.loads(raw_bytes.decode("utf-8"))
+                    if not _is_market_active(m_data, now_utc):
+                        continue
                     prices = m_data.get("outcomePrices")
                     if isinstance(prices, str):
                         prices = json.loads(prices)
                     yes_price = float(prices[0]) if prices and len(prices) > 0 else None
                     if yes_price is not None:
+                        seen_ids.add(mid)
                         market_results.append({
                             "id": mid,
                             "question": m_data.get("question", item["name"]),
@@ -305,9 +409,17 @@ def fetch_polymarket_war_risk(mock_data: Optional[Dict[str, Any]] = None) -> Dic
                             "yes_price": yes_price,
                             "volume": float(m_data.get("volume", 0.0)),
                         })
-                except Exception as m_err:
-                    # Individual market failure logged but does not stop basket
+                except Exception:
                     pass
+
+            if len(market_results) < 3:
+                market_results.extend(
+                    _discover_fallback_polymarket_markets(
+                        existing_ids=seen_ids,
+                        needed=3 - len(market_results),
+                        now_utc=now_utc,
+                    )
+                )
 
         if not market_results:
             raise ValueError("No active war/conflict risk markets could be retrieved from Polymarket.")

@@ -8,6 +8,8 @@
  * - GET /api/data-status
  * - GET /api/feeds/latest
  * - GET /api/feeds/polymarket
+ * - GET /api/protests/latest
+ * - GET /api/automation/status
  *
  * Zero external dependencies. Uses Cloudflare D1 database binding 'DB'.
  */
@@ -773,7 +775,72 @@ async function fetchOpenSky() {
     throw new Error(`OpenSky all boxes failed: ${errorParts.join(", ")}`);
   }
 
-  return { boxes: results, total_visible: totalVisible };
+  return { boxes: results, total_visible: totalVisible, source: "opensky" };
+}
+
+const ADSBFI_BOXES = [
+  { name: "baltic", lat: 56.5, lon: 20.0, dist: 250 },
+  { name: "black_sea", lat: 44.0, lon: 35.0, dist: 250 },
+  { name: "persian_gulf", lat: 27.0, lon: 52.5, dist: 250 },
+  { name: "taiwan_strait", lat: 24.5, lon: 119.0, dist: 180 },
+];
+
+async function fetchAdsbFiFallback(primaryError = null) {
+  const settled = await Promise.all(
+    ADSBFI_BOXES.map(async (box) => {
+      const url = `https://opendata.adsb.fi/api/v2/lat/${box.lat}/lon/${box.lon}/dist/${box.dist}`;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      try {
+        const resp = await fetch(url, {
+          headers: { "User-Agent": "WW3-Risk-Worker/1.0" },
+          signal: controller.signal,
+        });
+        if (resp.status !== 200) {
+          return { name: box.name, ok: false, result: { error: `HTTP ${resp.status}`, visible: 0 } };
+        }
+        const data = await resp.json();
+        const ac = Array.isArray(data?.ac) ? data.ac : [];
+        const visible = ac.filter((a) => a && a.lat !== undefined && a.lon !== undefined).length;
+        return { name: box.name, ok: true, result: { visible } };
+      } catch (e) {
+        const msg = e.name === "AbortError" ? "timeout" : (e.message || String(e));
+        return { name: box.name, ok: false, result: { error: msg, visible: 0 } };
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    })
+  );
+
+  const results = {};
+  let totalVisible = 0;
+  let hasSuccess = false;
+  for (const item of settled) {
+    results[item.name] = item.result;
+    if (item.ok) {
+      totalVisible += item.result.visible;
+      hasSuccess = true;
+    }
+  }
+  if (!hasSuccess) {
+    const errorParts = Object.entries(results).map(([name, r]) => `${name} ${r.error}`);
+    throw new Error(`ADSB.fi fallback failed: ${errorParts.join(", ")}`);
+  }
+  return {
+    boxes: results,
+    total_visible: totalVisible,
+    source: "adsb.fi",
+    fallback_reason: primaryError,
+  };
+}
+
+async function fetchAirspaceWithFallback() {
+  try {
+    return await fetchOpenSky();
+  } catch (primaryErr) {
+    const errMsg = primaryErr?.message || String(primaryErr);
+    return await fetchAdsbFiFallback(errMsg);
+  }
 }
 
 async function fetchHormuz() {
@@ -803,8 +870,96 @@ function parseJsonField(field) {
   return [];
 }
 
+const POLYMARKET_DISCOVERY_URL =
+  "https://gamma-api.polymarket.com/events?active=true&closed=false&limit=40&order=volume24hr&ascending=false&tag_slug=geopolitics";
+const POLYMARKET_WAR_INCLUDE = ["clash", "invade", "invasion", "military", "war ", "war?", "troops", "nuclear", "strike", "conflict", "blockade"];
+const POLYMARKET_WAR_EXCLUDE = ["ceasefire", "peace", "election", "prime minister", "president", "minister", "nominee", "counter-strike", "dota", "esports"];
+
+function isPolymarketActive(mData, now = new Date()) {
+  if (!mData) return false;
+  if (mData.closed === true) return false;
+  if (mData.active === false) return false;
+  const endStr = mData.endDate || mData.end_date_iso;
+  if (endStr && typeof endStr === "string") {
+    const parsed = Date.parse(endStr);
+    if (!Number.isNaN(parsed) && parsed < now.getTime()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function formatPolymarketEntry(mid, data) {
+  const outcomes = parseJsonField(data?.outcomes);
+  const clobTokenIds = parseJsonField(data?.clobTokenIds);
+  let yesTokenId = null;
+  let yesIndex = -1;
+  for (let i = 0; i < outcomes.length; i++) {
+    if (outcomes[i] === "Yes" && clobTokenIds[i]) {
+      yesTokenId = clobTokenIds[i];
+      yesIndex = i;
+      break;
+    }
+  }
+  const prices = parseJsonField(data?.outcomePrices);
+  const yesPrice = yesIndex >= 0 && prices[yesIndex] !== undefined ? parseFloat(prices[yesIndex]) : (prices.length > 0 ? parseFloat(prices[0]) : null);
+  const rawShort = data?.question?.split("?")[0]?.substring(0, 50) || "";
+  const short = rawShort.replace(/,\s*$/, "").trim();
+  return {
+    id: String(mid),
+    question: data?.question || "",
+    short,
+    yes_token_id: yesTokenId,
+    midpoint: yesPrice !== null && !Number.isNaN(yesPrice) ? (yesPrice * 100).toFixed(2) : null,
+    yes_price: yesPrice !== null && !Number.isNaN(yesPrice) ? yesPrice : null,
+    volume: Number(data?.volume || 0),
+    fetched_at: new Date().toISOString(),
+  };
+}
+
+async function discoverActivePolymarketWarMarkets(existingIds, needed = 3) {
+  const discovered = [];
+  if (needed <= 0) return discovered;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const resp = await fetch(POLYMARKET_DISCOVERY_URL, {
+      headers: { "User-Agent": "WW3-Risk-Worker/1.0" },
+      signal: controller.signal,
+    });
+    if (resp.status !== 200) return discovered;
+    const events = await resp.json();
+    if (!Array.isArray(events)) return discovered;
+    const now = new Date();
+    for (const ev of events) {
+      for (const m of ev?.markets || []) {
+        const mid = String(m?.id || "");
+        if (!mid || existingIds.has(mid)) continue;
+        if (!isPolymarketActive(m, now)) continue;
+        const ql = String(m?.question || "").toLowerCase();
+        if (POLYMARKET_WAR_EXCLUDE.some((ex) => ql.includes(ex))) continue;
+        if (!POLYMARKET_WAR_INCLUDE.some((inc) => ql.includes(inc))) continue;
+        const formatted = formatPolymarketEntry(mid, m);
+        if (formatted.midpoint !== null) {
+          formatted.auto_discovered = true;
+          discovered.push(formatted);
+          existingIds.add(mid);
+          if (discovered.length >= needed) return discovered;
+        }
+      }
+    }
+  } catch (e) {
+    // Graceful fallback
+  } finally {
+    clearTimeout(timer);
+  }
+  return discovered;
+}
+
 async function fetchPolymarketMarkets(db, marketIds) {
   const results = [];
+  const seen = new Set();
+  const now = new Date();
   for (const mid of marketIds) {
     const url = `https://gamma-api.polymarket.com/markets/${mid}`;
     const response = await fetch(url, { headers: { "User-Agent": "WW3-Risk-Worker/1.0" } });
@@ -812,29 +967,16 @@ async function fetchPolymarketMarkets(db, marketIds) {
       continue;
     }
     const data = await response.json();
-    const outcomes = parseJsonField(data?.outcomes);
-    const clobTokenIds = parseJsonField(data?.clobTokenIds);
-    let yesTokenId = null;
-    let yesIndex = -1;
-    for (let i = 0; i < outcomes.length; i++) {
-      if (outcomes[i] === "Yes" && clobTokenIds[i]) {
-        yesTokenId = clobTokenIds[i];
-        yesIndex = i;
-        break;
-      }
+    if (!isPolymarketActive(data, now)) {
+      continue;
     }
-    const prices = data?.outcomePrices ? JSON.parse(data.outcomePrices) : [];
-    const yesPrice = yesIndex >= 0 && prices[yesIndex] !== undefined ? parseFloat(prices[yesIndex]) : null;
-    const rawShort = data?.question?.split("?")[0]?.substring(0, 50) || "";
-    const short = rawShort.replace(/,\s*$/, "").trim();
-    results.push({
-      id: mid,
-      question: data?.question || "",
-      short,
-      yes_token_id: yesTokenId,
-      midpoint: yesPrice !== null ? (yesPrice * 100).toFixed(2) : null,
-      fetched_at: new Date().toISOString(),
-    });
+    const entry = formatPolymarketEntry(mid, data);
+    seen.add(String(mid));
+    results.push(entry);
+  }
+  if (results.length < marketIds.length && results.length < 3) {
+    const extra = await discoverActivePolymarketWarMarkets(seen, 3 - results.length);
+    results.push(...extra);
   }
   return results;
 }
@@ -877,6 +1019,32 @@ async function handleFeedsLatest(db) {
     }
   }
   return jsonResponse({ feeds });
+}
+
+async function handleProtestsLatest(db) {
+  try {
+    await db
+      .prepare(
+        "CREATE TABLE IF NOT EXISTS live_feed_snapshots (feed_id TEXT PRIMARY KEY, fetched_at TEXT, status TEXT, payload_json TEXT, error TEXT)"
+      )
+      .run();
+    const row = await db
+      .prepare("SELECT fetched_at, status, payload_json, error FROM live_feed_snapshots WHERE feed_id = ?")
+      .bind("protests")
+      .first();
+    if (!row || !row.payload_json) {
+      return jsonResponse({ available: false, protests: null, fetched_at: null, error: "No protests snapshot in D1 yet" }, 200);
+    }
+    const payload = JSON.parse(row.payload_json);
+    return jsonResponse({
+      available: true,
+      fetched_at: row.fetched_at,
+      status: row.status,
+      protests: payload,
+    });
+  } catch (e) {
+    return jsonResponse({ available: false, protests: null, fetched_at: null, error: e.message || String(e) }, 200);
+  }
 }
 
 async function handleFeedsPolymarket(db) {
@@ -951,6 +1119,8 @@ async function fetchBrentOilForPulse() {
 
 async function fetchPolymarketForPulse() {
   const results = [];
+  const seen = new Set();
+  const now = new Date();
   await Promise.all(
     POLYMARKET_DEFAULT_MARKETS.map(async (item) => {
       const controller = new AbortController();
@@ -962,9 +1132,11 @@ async function fetchPolymarketForPulse() {
         });
         if (resp.status !== 200) return;
         const mData = await resp.json();
+        if (!isPolymarketActive(mData, now)) return;
         const prices = parseJsonField(mData?.outcomePrices);
         const yesPrice = prices.length > 0 ? Number(prices[0]) : null;
         if (yesPrice !== null && !Number.isNaN(yesPrice)) {
+          seen.add(item.id);
           results.push({
             id: item.id,
             question: mData?.question || item.name,
@@ -980,6 +1152,21 @@ async function fetchPolymarketForPulse() {
       }
     })
   );
+  if (results.length < 3) {
+    const extra = await discoverActivePolymarketWarMarkets(seen, 3 - results.length);
+    for (const m of extra) {
+      if (m.yes_price !== null) {
+        results.push({
+          id: m.id,
+          question: m.question,
+          short: m.short,
+          yes_price: m.yes_price,
+          volume: m.volume,
+          auto_discovered: true,
+        });
+      }
+    }
+  }
   return results;
 }
 
@@ -1364,7 +1551,7 @@ async function scheduledHandler(event, env, ctx) {
     await upsertFeedSnapshot(db, "hormuz", "error", null, e.message);
   }
 
-  // OpenSky: freshness gate instead of minute === 0
+  // OpenSky (with automatic ADSB.fi fallback on timeout / 429)
   const openskyRow = await db
     .prepare("SELECT feed_id, fetched_at, status FROM live_feed_snapshots WHERE feed_id = ?")
     .bind("opensky")
@@ -1372,8 +1559,8 @@ async function scheduledHandler(event, env, ctx) {
 
   if (shouldFetchOpenSky(openskyRow, now)) {
     try {
-      const openskyData = await fetchOpenSky();
-      await upsertFeedSnapshot(db, "opensky", "ok", openskyData);
+      const airspaceData = await fetchAirspaceWithFallback();
+      await upsertFeedSnapshot(db, "opensky", "ok", airspaceData);
     } catch (e) {
       if (e.message === "OPENSKY_429") {
         await upsertFeedSnapshot(db, "opensky", "stale", null, "rate limited (429)");
@@ -1381,6 +1568,26 @@ async function scheduledHandler(event, env, ctx) {
         await upsertFeedSnapshot(db, "opensky", "error", null, e.message);
       }
     }
+  }
+
+  // Polymarket: refresh snapshot into live_feed_snapshots so /api/feeds/latest is always live
+  try {
+    const pmIds = POLYMARKET_DEFAULT_MARKETS.map((m) => m.id);
+    const pmMarkets = await fetchPolymarketMarkets(db, pmIds);
+    if (pmMarkets.length > 0) {
+      const avgMid =
+        pmMarkets.reduce((acc, m) => acc + (m.yes_price !== null ? m.yes_price * 100 : Number(m.midpoint || 0)), 0) /
+        pmMarkets.length;
+      await upsertFeedSnapshot(db, "polymarket", "ok", {
+        markets: pmMarkets,
+        avg_yes_pct: Number(avgMid.toFixed(2)),
+        market_count: pmMarkets.length,
+      });
+    } else {
+      await upsertFeedSnapshot(db, "polymarket", "error", null, "No active Polymarket markets returned");
+    }
+  } catch (e) {
+    await upsertFeedSnapshot(db, "polymarket", "error", null, e.message || String(e));
   }
 
   // Optional Cloudflare-driven GitHub workflow_dispatch trigger (when GITHUB_DISPATCH_TOKEN secret is set)
@@ -1450,6 +1657,8 @@ export default {
           return await handleFeedsLatest(db);
         case "/api/feeds/polymarket":
           return await handleFeedsPolymarket(db);
+        case "/api/protests/latest":
+          return await handleProtestsLatest(db);
         case "/api/automation/status":
           return await handleAutomationStatus(db);
         default:
@@ -1457,7 +1666,7 @@ export default {
             {
               error: "Not Found",
               status: 404,
-              message: `Endpoint '${pathname}' not found. Available: /api/risk/latest, /api/pulse/latest, /api/risk/history, /api/risk/layers, /api/data-status, /api/feeds/latest, /api/feeds/polymarket, /api/automation/status`,
+              message: `Endpoint '${pathname}' not found. Available: /api/risk/latest, /api/pulse/latest, /api/risk/history, /api/risk/layers, /api/data-status, /api/feeds/latest, /api/feeds/polymarket, /api/protests/latest, /api/automation/status`,
             },
             404
           );
@@ -1481,6 +1690,8 @@ export default {
   // Exported for unit testing
   shouldFetchOpenSky,
   fetchOpenSky,
+  fetchAdsbFiFallback,
+  fetchAirspaceWithFallback,
   fetchGdelt,
   extractFirstFileFromZip,
   parseGdeltEventsCsvText,

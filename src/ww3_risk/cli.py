@@ -144,7 +144,7 @@ def main(args: list[str] | None = None) -> None:
     parser.add_argument("--api-base", type=str, default=None, help="Base URL of Cloudflare Worker API for dynamic dashboard")
     parser.add_argument("--export-snapshot", type=str, help="Export D1-compatible baseline calculation snapshot JSON")
     parser.add_argument("--data-quality", "-q", action="store_true", help="Output comprehensive data quality and staleness report")
-    parser.add_argument("--as-of-date", type=str, default="2026-10-21", help="Reference date for staleness evaluation (YYYY-MM-DD)")
+    parser.add_argument("--as-of-date", type=str, default=None, help="Reference date for staleness evaluation (YYYY-MM-DD; defaults to today UTC)")
     parser.add_argument("--json", action="store_true", help="Output raw JSON format")
     parser.add_argument("--verbose", "-v", action="store_true", help="Show verbose indicator output")
 

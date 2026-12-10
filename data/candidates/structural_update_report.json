@@ -1,0 +1,190 @@
+{
+  "generated_at": "2026-12-10T14:26:28Z",
+  "as_of_date": "2026-12-10",
+  "sources_fetched_count": 23,
+  "sources_failed_count": 0,
+  "sources_errors": {},
+  "indicators_updated_count": 20,
+  "changes": [
+    {
+      "indicator_id": "l1_food_security",
+      "old_score": 55.8,
+      "new_score": 55.8,
+      "old_raw": "132.0 / 穀物子指數 113.6",
+      "new_raw": "132.0 / 穀物子指數 113.6",
+      "publication_date": "2026-11-28",
+      "observation_date": "2026-11"
+    },
+    {
+      "indicator_id": "l1_water_stress",
+      "old_score": 40.9,
+      "new_score": 40.9,
+      "old_raw": "17.59% 全球取水比 / 24 國高水壓(>70%)",
+      "new_raw": "17.59% 全球取水比 / 24 國高水壓(>70%)",
+      "publication_date": "2025-06-01",
+      "observation_date": "2023"
+    },
+    {
+      "indicator_id": "l1_energy_vulnerability",
+      "old_score": 59.8,
+      "new_score": 59.8,
+      "old_raw": "86.2% (OWID 一次能源 2025) / 80.1% (WB 終端)",
+      "new_raw": "86.2% (OWID 一次能源 2025) / 80.1% (WB 終端)",
+      "publication_date": "2026-06-20",
+      "observation_date": "2025"
+    },
+    {
+      "indicator_id": "l1_climate_impact",
+      "old_score": 68.5,
+      "new_score": 68.5,
+      "old_raw": "+1.57 (YTD) / +1.98 (2026-11)",
+      "new_raw": "+1.57 (YTD) / +1.98 (2026-11)",
+      "publication_date": "2026-11-28",
+      "observation_date": "2026-11"
+    },
+    {
+      "indicator_id": "l1_maritime_chokepoints",
+      "old_score": 71.8,
+      "new_score": 71.8,
+      "old_raw": "荷姆茲 24h 通航 10 艘 (油輪 4 / 在區 1148)",
+      "new_raw": "荷姆茲 24h 通航 10 艘 (油輪 4 / 在區 1148)",
+      "publication_date": "2026-12-10",
+      "observation_date": "2026-12-10"
+    },
+    {
+      "indicator_id": "l2_wealth_gini",
+      "old_score": 71.3,
+      "new_score": 71.3,
+      "old_raw": "36.44% (前1%財富) / Gini 38.0 (10大經濟體)",
+      "new_raw": "36.44% (前1%財富) / Gini 38.0 (10大經濟體)",
+      "publication_date": "2026-07-01",
+      "observation_date": "2024/2025"
+    },
+    {
+      "indicator_id": "l2_peaceful_redistribution",
+      "old_score": 64.3,
+      "new_score": 64.3,
+      "old_raw": "EDI 0.483 / 68 國低民主(<0.35)",
+      "new_raw": "EDI 0.483 / 68 國低民主(<0.35)",
+      "publication_date": "2026-03-10",
+      "observation_date": "2025"
+    },
+    {
+      "indicator_id": "l5_leadership_time_horizon",
+      "old_score": 80.0,
+      "new_score": 80.0,
+      "old_raw": "89/183 國 10年民主倒退 (48.6%)",
+      "new_raw": "89/183 國 10年民主倒退 (48.6%)",
+      "publication_date": "2026-03-10",
+      "observation_date": "2025"
+    },
+    {
+      "indicator_id": "l3_unemployment_underemployment",
+      "old_score": 50.4,
+      "new_score": 50.4,
+      "old_raw": "4.79% 失業率 (廣義就業缺口估 10.1%)",
+      "new_raw": "4.79% 失業率 (廣義就業缺口估 10.1%)",
+      "publication_date": "2026-07-01",
+      "observation_date": "2025"
+    },
+    {
+      "indicator_id": "l3_youth_unemployment",
+      "old_score": 66.8,
+      "new_score": 66.8,
+      "old_raw": "20.05% NEET / 13.4% (青年失業率 2025)",
+      "new_raw": "20.05% NEET / 13.4% (青年失業率 2025)",
+      "publication_date": "2026-07-01",
+      "observation_date": "2025"
+    },
+    {
+      "indicator_id": "l3_wage_vs_living_cost",
+      "old_score": 60.6,
+      "new_score": 60.6,
+      "old_raw": "年通膨 3.04% (2025) / 近5年累計 +23.3%",
+      "new_raw": "年通膨 3.04% (2025) / 近5年累計 +23.3%",
+      "publication_date": "2026-07-01",
+      "observation_date": "2025"
+    },
+    {
+      "indicator_id": "l3_civil_unrest_intensity",
+      "old_score": 94.0,
+      "new_score": 73.2,
+      "old_raw": 252580,
+      "new_raw": 146496,
+      "publication_date": "2026-12-10",
+      "observation_date": "2026-12-10"
+    },
+    {
+      "indicator_id": "l4_military_expenditure_growth",
+      "old_score": 62.2,
+      "new_score": 70.2,
+      "old_raw": "27,713 億美元 (+2.9% 年增 / GDP 2.48%)",
+      "new_raw": "27,713 億美元 (+2.9% 年增 / GDP 2.48%)",
+      "publication_date": "2026-04-28",
+      "observation_date": "2025"
+    },
+    {
+      "indicator_id": "l4_nuclear_breakout",
+      "old_score": 68.0,
+      "new_score": 68.0,
+      "old_raw": 85,
+      "new_raw": 85,
+      "publication_date": "2026-01-27",
+      "observation_date": "2026"
+    },
+    {
+      "indicator_id": "l4_territorial_flashpoints",
+      "old_score": 88.0,
+      "new_score": 88.0,
+      "old_raw": "4 大活躍戰區 (24h抽樣衝突: 烏俄 224 / 中東 254 / 台海 80 / 南海 64)",
+      "new_raw": "4 大活躍戰區 (24h抽樣衝突: 烏俄 224 / 中東 254 / 台海 80 / 南海 64)",
+      "publication_date": "2026-12-10",
+      "observation_date": "2026-12-10"
+    },
+    {
+      "indicator_id": "l4_active_war_intensity",
+      "old_score": 96.0,
+      "new_score": 96.0,
+      "old_raw": 244579,
+      "new_raw": 244579,
+      "publication_date": "2026-06-15",
+      "observation_date": "2025/2026"
+    },
+    {
+      "indicator_id": "l5_demographic_cliff",
+      "old_score": 80.6,
+      "new_score": 80.6,
+      "old_raw": "2.19 全球 TFR / 東亞歐強權均值 1.14 (0.75-1.42)",
+      "new_raw": "2.19 全球 TFR / 東亞歐強權均值 1.14 (0.75-1.42)",
+      "publication_date": "2025-07-01",
+      "observation_date": "2024"
+    },
+    {
+      "indicator_id": "l5_economic_stagnation",
+      "old_score": 58.9,
+      "new_score": 58.9,
+      "old_raw": "全球實質增長 2.92% (2025) / 主要經濟體公債均值 88.8% GDP",
+      "new_raw": "全球實質增長 2.92% (2025) / 主要經濟體公債均值 88.8% GDP",
+      "publication_date": "2026-07-01",
+      "observation_date": "2025/2024"
+    },
+    {
+      "indicator_id": "gate_trade_interdependence",
+      "old_score": 56.3,
+      "new_score": 56.3,
+      "old_raw": 68.49,
+      "new_raw": 68.49,
+      "publication_date": "2026-07-01",
+      "observation_date": "2025"
+    },
+    {
+      "indicator_id": "gate_nuclear_deterrence_stability",
+      "old_score": 60.2,
+      "new_score": 60.2,
+      "old_raw": 12187,
+      "new_raw": 12187,
+      "publication_date": "2026-06-15",
+      "observation_date": "2026"
+    }
+  ]
+}

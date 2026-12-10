@@ -110,15 +110,35 @@ jobs:
           echo "TODAY_UTC=$TODAY_UTC" >> "$GITHUB_OUTPUT"
           echo "Event: $EVENT_NAME | Today UTC: $TODAY_UTC | Inputs: pages=$INPUT_PAGES worker=$INPUT_WORKER slow=$INPUT_SLOW"
 
-          # 1. Decide slow fetchers (World Bank + Publication checker: once/day UTC in auto mode)
+          # 1. Decide slow fetchers (Structural Updater + World Bank + Publication checker: once/day UTC in auto mode)
           SHOULD_RUN_SLOW="false"
           if [ "$INPUT_SLOW" = "always" ]; then
             SHOULD_RUN_SLOW="true"
           elif [ "$INPUT_SLOW" = "auto" ]; then
-            LAST_WB_DATE=$(python3 -c "import json, pathlib; p=pathlib.Path('data/candidates/worldbank_candidates.json'); print(json.loads(p.read_text()).get('generated_at','')[:10] if p.exists() else '')" 2>/dev/null || echo "")
-            if [ "$LAST_WB_DATE" != "$TODAY_UTC" ]; then
+            LAST_STRUCT_DATE=$(python3 -c "import json, pathlib; p=pathlib.Path('data/candidates/structural_update_report.json'); print(json.loads(p.read_text()).get('as_of_date','')[:10] if p.exists() else '')" 2>/dev/null || echo "")
+            if [ "$LAST_STRUCT_DATE" != "$TODAY_UTC" ]; then
               SHOULD_RUN_SLOW="true"
             fi
+          fi
+
+          # 1b. Decide protests updater (every ~6h in auto mode, or whenever slow fetchers run)
+          SHOULD_RUN_PROTESTS="$SHOULD_RUN_SLOW"
+          if [ "$SHOULD_RUN_PROTESTS" != "true" ]; then
+            PROTESTS_STALE=$(python3 -c "import datetime, json, pathlib
+p = pathlib.Path('data/protests_snapshot.json')
+if not p.exists():
+    print('true')
+else:
+    d = json.loads(p.read_text())
+    ts = d.get('generated_at') or ''
+    if not ts:
+        print('true')
+    else:
+        dt = datetime.datetime.fromisoformat(ts.replace('Z', '+00:00'))
+        age_h = (datetime.datetime.now(datetime.timezone.utc) - dt).total_seconds() / 3600.0
+        print('true' if age_h >= 5.5 else 'false')
+" 2>/dev/null || echo "true")
+            SHOULD_RUN_PROTESTS="$PROTESTS_STALE"
           fi
 
           # 2. Decide Cloudflare Pages deploy (protects 500 deploys/month free tier)
@@ -128,10 +148,14 @@ jobs:
           if [ "$INPUT_PAGES" = "always" ] || [ "$EVENT_NAME" = "push" ]; then
             SHOULD_DEPLOY_PAGES="true"
           elif [ "$INPUT_PAGES" = "auto" ]; then
-            LIVE_DATE=$(curl -sS --max-time 10 "$WW3_PAGES_URL/" | grep -oE 'id="top-date-display"[^>]*>[0-9]{4}-[0-9]{2}-[0-9]{2}' | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -n1 || echo "")
-            echo "Live Pages embedded date: '${LIVE_DATE}' vs today '${TODAY_UTC}'"
-            if [ "$LIVE_DATE" != "$TODAY_UTC" ]; then
+            if [ "$SHOULD_RUN_SLOW" = "true" ]; then
               SHOULD_DEPLOY_PAGES="true"
+            else
+              LIVE_DATE=$(curl -sS --max-time 10 "$WW3_PAGES_URL/" | grep -oE 'id="top-date-display"[^>]*>[0-9]{4}-[0-9]{2}-[0-9]{2}' | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -n1 || echo "")
+              echo "Live Pages embedded date: '${LIVE_DATE}' vs today '${TODAY_UTC}'"
+              if [ "$LIVE_DATE" != "$TODAY_UTC" ]; then
+                SHOULD_DEPLOY_PAGES="true"
+              fi
             fi
           fi
 
@@ -147,9 +171,32 @@ jobs:
           fi
 
           echo "SHOULD_RUN_SLOW_FETCHERS=$SHOULD_RUN_SLOW" >> "$GITHUB_OUTPUT"
+          echo "SHOULD_RUN_PROTESTS=$SHOULD_RUN_PROTESTS" >> "$GITHUB_OUTPUT"
           echo "SHOULD_DEPLOY_PAGES=$SHOULD_DEPLOY_PAGES" >> "$GITHUB_OUTPUT"
           echo "SHOULD_DEPLOY_WORKER=$SHOULD_DEPLOY_WORKER" >> "$GITHUB_OUTPUT"
-          echo "Plan => slow_fetchers=$SHOULD_RUN_SLOW | deploy_pages=$SHOULD_DEPLOY_PAGES | deploy_worker=$SHOULD_DEPLOY_WORKER"
+          echo "Plan => slow_fetchers=$SHOULD_RUN_SLOW | protests=$SHOULD_RUN_PROTESTS | deploy_pages=$SHOULD_DEPLOY_PAGES | deploy_worker=$SHOULD_DEPLOY_WORKER"
+
+      - name: Update global protest monitor snapshot (every 6h via GDELT 2.0)
+        id: protests_update
+        if: steps.plan.outputs.SHOULD_RUN_PROTESTS == 'true'
+        run: |
+          echo "Running GDELT 2.0 automated protests updater..."
+          python scripts/fetchers/protests_updater.py --output data/protests_snapshot.json
+
+      - name: Update structural indicators & run audit fetchers (daily)
+        id: fetchers
+        if: steps.plan.outputs.SHOULD_RUN_SLOW_FETCHERS == 'true'
+        run: |
+          echo "Running automated structural indicators updater..."
+          python scripts/fetchers/structural_updater.py \
+            --baseline data/baseline_2026.json \
+            --scenario scenarios/baseline_2026.json \
+            --protests data/protests_snapshot.json \
+            --report data/candidates/structural_update_report.json
+          echo "Running World Bank candidates audit fetcher..."
+          python scripts/fetchers/worldbank.py --baseline data/baseline_2026.json --output data/candidates/worldbank_candidates.json
+          echo "Running publication release checker..."
+          python scripts/fetchers/publication_checker.py --output data/candidates/publication-check.json
 
       - name: Run real-time pulse fetcher
         id: pulse
@@ -166,34 +213,25 @@ jobs:
             --as-of-date "$TODAY_UTC" \
             --export-snapshot current_snapshot.json
 
-      - name: Push snapshot to Cloudflare D1
+      - name: Push snapshot & protests to Cloudflare D1
         id: d1_push
         run: |
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "Pushing snapshot to Cloudflare D1..."
-            python scripts/push_snapshot.py current_snapshot.json
+            echo "Pushing snapshot and latest protests to Cloudflare D1..."
+            python scripts/push_snapshot.py current_snapshot.json --protests data/protests_snapshot.json
           else
             echo "::notice ::Skipping D1 push: CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID secret is not set."
           fi
 
-      - name: Run World Bank fetcher and Publication checker (daily)
-        id: fetchers
-        if: steps.plan.outputs.SHOULD_RUN_SLOW_FETCHERS == 'true'
-        run: |
-          echo "Running World Bank fetcher..."
-          python scripts/fetchers/worldbank.py --baseline data/baseline_2026.json --output data/candidates/worldbank_candidates.json
-          echo "Running publication release checker..."
-          python scripts/fetchers/publication_checker.py --output data/candidates/publication-check.json
-
-      - name: Commit updated pulse and candidates if changed
+      - name: Commit updated structural baseline, protests, pulse, and candidates if changed
         id: commit_data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet data/candidates data/pulse_latest.json 2>/dev/null; then
-            echo "Detected changes in pulse or candidates, committing..."
-            git add data/candidates data/pulse_latest.json
-            git commit -m "chore(data): update pulse signals and candidate observations [skip ci]"
+          if ! git diff --quiet data/baseline_2026.json scenarios/baseline_2026.json data/protests_snapshot.json data/candidates data/pulse_latest.json 2>/dev/null; then
+            echo "Detected changes in structural/protests/pulse/candidates data, committing..."
+            git add data/baseline_2026.json scenarios/baseline_2026.json data/protests_snapshot.json data/candidates data/pulse_latest.json
+            git commit -m "chore(data): auto-update structural indicators, protests, and pulse signals [skip ci]"
             for attempt in 1 2 3; do
               if git pull --rebase --autostash origin main && git push origin HEAD:main; then
                 echo "Git push succeeded on attempt $attempt"
@@ -205,7 +243,7 @@ jobs:
             echo "::error ::Failed to push updated data after 3 attempts"
             exit 1
           else
-            echo "No changes in pulse or candidate observations."
+            echo "No changes in structural, protests, pulse, or candidate observations."
           fi
 
       - name: Deploy Cloudflare Worker (ww3-risk-api) when changed
@@ -317,8 +355,24 @@ jobs:
           import json, pathlib
           data = json.loads(pathlib.Path("/tmp/data_status.json").read_text(encoding="utf-8"))
           total = data.get("total_indicators")
+          fresh = data.get("fresh_count", 0)
           assert total == 36, f"total_indicators != 36 (got {total})"
-          print(f"API /api/data-status OK: total_indicators={total}, last_computed={data.get('last_computed')}")
+          assert fresh >= 15, f"fresh_count too low: {fresh}/36"
+          print(f"API /api/data-status OK: total_indicators={total}, fresh={fresh}, stale={data.get('stale_count')}, last_computed={data.get('last_computed')}")
+          PY
+
+          # 2b. Check /api/protests/latest
+          PROTESTS_HTTP_CODE=$(curl -sS -o /tmp/protests_latest.json -w "%{http_code}" "$API_BASE/api/protests/latest" || echo "000")
+          if [ "$PROTESTS_HTTP_CODE" != "200" ]; then
+            echo "::error ::/api/protests/latest returned HTTP $PROTESTS_HTTP_CODE"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json, pathlib
+          data = json.loads(pathlib.Path("/tmp/protests_latest.json").read_text(encoding="utf-8"))
+          assert data.get("available") is True, f"protests not available: {data}"
+          p = data.get("protests") or {}
+          print(f"API /api/protests/latest OK: as_of={p.get('as_of')}, countries={len(p.get('countries', []))}, weekly={p.get('weekly_events', {}).get('value')}")
           PY
 
           # 3. Check Cloudflare Pages live site

@@ -5,9 +5,13 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+
+def _default_as_of_date() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
 VALID_EVIDENCE_LEVELS = {"verified", "inference", "illustrative"}
@@ -69,8 +73,10 @@ class Indicator:
                 f"Indicator '{self.id}' evidence_level must be one of {VALID_EVIDENCE_LEVELS}, got '{self.evidence_level}'"
             )
 
-    def get_quality_status(self, as_of_date: str = "2026-10-21") -> str:
+    def get_quality_status(self, as_of_date: Optional[str] = None) -> str:
         """Evaluate indicator quality status: 'fresh' | 'stale' | 'missing'."""
+        if not as_of_date:
+            as_of_date = _default_as_of_date()
         # 1. Missingness checks
         if self.raw_value is None or str(self.raw_value).strip() == "":
             if self.evidence_level == "illustrative" and not self.scoring_rubric:
@@ -294,8 +300,10 @@ class GateBuffer:
                 f"Gate buffer '{self.id}' evidence_level must be one of {VALID_EVIDENCE_LEVELS}, got '{self.evidence_level}'"
             )
 
-    def get_quality_status(self, as_of_date: str = "2026-10-21") -> str:
+    def get_quality_status(self, as_of_date: Optional[str] = None) -> str:
         """Evaluate gate buffer quality status: 'fresh' | 'stale' | 'missing'."""
+        if not as_of_date:
+            as_of_date = _default_as_of_date()
         if self.raw_value is None or str(self.raw_value).strip() == "":
             if self.evidence_level == "illustrative" and not self.scoring_rubric:
                 return "missing"
@@ -455,8 +463,10 @@ class ScenarioData:
             counts[buf.evidence_level] = counts.get(buf.evidence_level, 0) + 1
         return counts
 
-    def calculate_data_quality(self, as_of_date: str = "2026-10-21") -> Dict[str, Any]:
+    def calculate_data_quality(self, as_of_date: Optional[str] = None) -> Dict[str, Any]:
         """Compile comprehensive data quality report per P3 specification."""
+        if not as_of_date:
+            as_of_date = _default_as_of_date()
         items: List[Dict[str, Any]] = []
         fresh_count = 0
         stale_count = 0

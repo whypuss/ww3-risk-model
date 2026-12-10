@@ -929,4 +929,136 @@ describe("GDELT fallback & Worker automation safety net", () => {
     assert.equal(data.is_fresh_90m, true);
     assert.equal(data.latest_snapshot.source, "github-actions");
   });
+
+  it("fetchAirspaceWithFallback falls back to ADSB.fi when OpenSky fails", async () => {
+    const originalFetch = global.fetch;
+    global.fetch = async (url) => {
+      if (url.includes("opensky-network.org")) {
+        return { ok: false, status: 504, json: async () => ({}) };
+      }
+      if (url.includes("opendata.adsb.fi")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ ac: [{ lat: 24.5, lon: 119.0 }, { lat: 24.6, lon: 119.1 }] }),
+        };
+      }
+      return { ok: false, status: 404 };
+    };
+
+    try {
+      const res = await worker.fetchAirspaceWithFallback();
+      assert.equal(res.source, "adsb.fi");
+      assert.equal(res.total_visible, 8);
+      assert.equal(res.boxes.taiwan_strait.visible, 2);
+      assert.ok(res.fallback_reason.includes("OpenSky"));
+    } finally {
+      global.fetch = originalFetch;
+    }
+  });
+
+  it("GET /api/protests/latest returns protests snapshot from live_feed_snapshots", async () => {
+    const mockProtests = {
+      as_of: "2026-12-10",
+      note: "GDELT 2.0 實時事件自動彙整",
+      weekly_events: { value: 2450 },
+      countries: [{ name_zh: "法國", region: "歐洲", level: "large", evidence: "verified" }],
+    };
+    const mockDb = {
+      prepare(sql) {
+        let bound = [];
+        return {
+          bind(...args) { bound = args; return this; },
+          async run() { return { success: true }; },
+          async first() {
+            if (sql.includes("FROM live_feed_snapshots") && bound[0] === "protests") {
+              return {
+                feed_id: "protests",
+                fetched_at: "2026-12-10T14:00:00Z",
+                status: "ok",
+                payload_json: JSON.stringify(mockProtests),
+                error: null,
+              };
+            }
+            return null;
+          },
+        };
+      },
+    };
+    const req = new Request("https://api.ww3risk.org/api/protests/latest");
+    const res = await worker.fetch(req, { DB: mockDb }, {});
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.available, true);
+    assert.equal(data.protests.as_of, "2026-12-10");
+    assert.equal(data.protests.countries.length, 1);
+  });
+
+  it("scheduled() populates polymarket and airspace feeds into live_feed_snapshots", async () => {
+    const upsertedFeeds = new Map();
+    const mockDb = {
+      prepare(sql) {
+        let bound = [];
+        return {
+          bind(...args) { bound = args; return this; },
+          async run() {
+            if (sql.includes("INSERT INTO live_feed_snapshots")) {
+              upsertedFeeds.set(bound[0], { status: bound[2], payload: JSON.parse(bound[3] || "null"), error: bound[4] });
+            }
+            return { success: true };
+          },
+          async first() {
+            if (sql.includes("FROM index_snapshots")) {
+              return { ...MOCK_SNAPSHOT, computed_at: new Date().toISOString() };
+            }
+            return null;
+          },
+        };
+      },
+    };
+
+    const originalFetch = global.fetch;
+    global.fetch = async (url) => {
+      if (url.includes("api.gdeltproject.org")) {
+        return { ok: true, status: 200, json: async () => ({ timeline: [{ data: [{ date: "20261210", value: 4.1 }] }] }) };
+      }
+      if (url.includes("hormuz.now")) {
+        return { ok: true, status: 200, json: async () => ({ last24h: { total: 42 }, fleet: { vessels: 88 }, feed: { health: "live" }, generatedAt: "2026-12-10T14:00:00Z" }) };
+      }
+      if (url.includes("opensky-network.org")) {
+        return { ok: false, status: 504, json: async () => ({}) };
+      }
+      if (url.includes("opendata.adsb.fi")) {
+        return { ok: true, status: 200, json: async () => ({ ac: [{ lat: 55.0, lon: 20.0 }] }) };
+      }
+      if (url.includes("gamma-api.polymarket.com/markets/")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            question: "US x Russia clash?",
+            active: true,
+            closed: false,
+            outcomes: '["Yes","No"]',
+            clobTokenIds: '["t_yes","t_no"]',
+            outcomePrices: '["0.08","0.92"]',
+            volume: "100000",
+          }),
+        };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    };
+
+    try {
+      await worker.scheduled({}, { DB: mockDb }, {});
+      assert.equal(upsertedFeeds.get("gdelt")?.status, "ok");
+      assert.equal(upsertedFeeds.get("hormuz")?.status, "ok");
+      assert.equal(upsertedFeeds.get("opensky")?.status, "ok");
+      assert.equal(upsertedFeeds.get("opensky")?.payload?.source, "adsb.fi");
+      assert.equal(upsertedFeeds.get("polymarket")?.status, "ok");
+      assert.equal(upsertedFeeds.get("polymarket")?.payload?.market_count, 3);
+    } finally {
+      global.fetch = originalFetch;
+    }
+  });
 });

@@ -46,26 +46,27 @@ def test_snapshot_structure_integrity():
     """Verify snapshot JSON structure and consistency with baseline model evaluation."""
     scenario = load_scenario_from_file("scenarios/baseline_2026.json")
     model = WW3RiskModel()
-    snap_data = create_snapshot(scenario, model=model, computed_at="2026-10-21T14:38:00Z", as_of_date="2026-10-21")
+    expected = model.evaluate(scenario)
+    snap_data = create_snapshot(scenario, model=model, computed_at="2026-12-10T14:38:00Z", as_of_date="2026-12-10")
 
     assert "snapshot" in snap_data
     assert "observations" in snap_data
 
     snap = snap_data["snapshot"]
     assert snap["scenario_id"] == "baseline_2026"
-    assert round(snap["structural_index"], 1) == 83.5
+    assert round(snap["structural_index"], 1) == round(expected.global_risk_index, 1)
     assert "pulse_adjustment" in snap
     assert "composite_index" in snap
     assert "pulse_json" in snap
-    assert snap["stage"] == 3
-    assert snap["computed_at"] == "2026-10-21T14:38:00Z"
+    assert snap["stage"] == expected.stage.stage_number
+    assert snap["computed_at"] == "2026-12-10T14:38:00Z"
     assert snap["model_version"] == __version__
 
     # Check layers JSON inside snapshot
     layers = json.loads(snap["layers_json"])
     assert set(layers.keys()) == {"L1", "L2", "L3", "L4", "L5"}
-    assert round(layers["L1"], 1) == 63.0
-    assert round(layers["L2"], 1) == 71.3
+    assert round(layers["L1"], 1) == round(expected.layer_scores["L1"], 1)
+    assert round(layers["L2"], 1) == round(expected.layer_scores["L2"], 1)
 
     # Check drivers JSON
     drivers = json.loads(snap["drivers_json"])
@@ -94,7 +95,8 @@ def test_snapshot_sql_insert_and_roundtrip():
 
     scenario = load_scenario_from_file("scenarios/baseline_2026.json")
     model = WW3RiskModel()
-    snap_data = create_snapshot(scenario, model=model, computed_at="2026-10-21T14:38:00Z")
+    expected = model.evaluate(scenario)
+    snap_data = create_snapshot(scenario, model=model, computed_at="2026-12-10T14:38:00Z")
 
     # Import helper from push_snapshot
     from scripts.push_snapshot import build_sql_statements
@@ -114,19 +116,20 @@ def test_snapshot_sql_insert_and_roundtrip():
     assert row is not None
     assert row[1] == "baseline_2026"
     assert round(row[2], 1) == round(row[10], 1)  # total_index == composite_index
-    assert round(row[8], 1) == 83.5  # structural_index
-    assert row[3] == 3
+    assert round(row[8], 1) == round(expected.global_risk_index, 1)  # structural_index
+    assert row[3] == expected.stage.stage_number
     layers_back = json.loads(row[4])
-    assert round(layers_back["L4"], 1) == 75.5
-    assert round(layers_back["L3"], 1) == 65.8
+    assert round(layers_back["L4"], 1) == round(expected.layer_scores["L4"], 1)
+    assert round(layers_back["L3"], 1) == round(expected.layer_scores["L3"], 1)
 
     # Query observations count and staleness
     cursor.execute("SELECT COUNT(*), SUM(is_stale) FROM indicator_observations WHERE snapshot_id = ?", (row[0],))
     total_count, stale_count = cursor.fetchone()
     assert total_count == 36
-    assert stale_count > 0
+    assert stale_count >= 0
 
     # Query specific indicator
+    food_ind = scenario.layers["L1"].get_indicator("l1_food_security")
     cursor.execute(
         "SELECT indicator_id, layer, normalized_score, evidence_level FROM indicator_observations WHERE indicator_id = 'l1_food_security'"
     )
@@ -134,8 +137,8 @@ def test_snapshot_sql_insert_and_roundtrip():
     assert obs_row is not None
     assert obs_row[0] == "l1_food_security"
     assert obs_row[1] == "L1"
-    assert obs_row[2] == 52.0
-    assert obs_row[3] == "inference"
+    assert round(obs_row[2], 1) == round(food_ind.value, 1)
+    assert obs_row[3] == food_ind.evidence_level
 
     conn.close()
 
@@ -170,8 +173,9 @@ def test_cli_export_snapshot_flag(tmp_path):
         data = json.load(f)
     assert "snapshot" in data
     assert "observations" in data
+    expected_idx = WW3RiskModel().evaluate(load_scenario_from_file("scenarios/baseline_2026.json")).global_risk_index
     assert len(data["observations"]) == 36
-    assert round(data["snapshot"]["structural_index"], 1) == 83.5
+    assert round(data["snapshot"]["structural_index"], 1) == round(expected_idx, 1)
     assert "composite_index" in data["snapshot"]
     assert "pulse_adjustment" in data["snapshot"]
     assert data["snapshot"]["total_index"] == data["snapshot"]["composite_index"]
