@@ -124,21 +124,23 @@ jobs:
           # 1b. Decide protests updater (every ~6h in auto mode, or whenever slow fetchers run)
           SHOULD_RUN_PROTESTS="$SHOULD_RUN_SLOW"
           if [ "$SHOULD_RUN_PROTESTS" != "true" ]; then
-            PROTESTS_STALE=$(python3 -c "import datetime, json, pathlib
-p = pathlib.Path('data/protests_snapshot.json')
-if not p.exists():
-    print('true')
-else:
-    d = json.loads(p.read_text())
-    ts = d.get('generated_at') or ''
-    if not ts:
-        print('true')
-    else:
-        dt = datetime.datetime.fromisoformat(ts.replace('Z', '+00:00'))
-        age_h = (datetime.datetime.now(datetime.timezone.utc) - dt).total_seconds() / 3600.0
-        print('true' if age_h >= 5.5 else 'false')
-" 2>/dev/null || echo "true")
-            SHOULD_RUN_PROTESTS="$PROTESTS_STALE"
+            PROTESTS_STALE=$(python3 - <<'PY'
+          import datetime, json, pathlib
+          p = pathlib.Path("data/protests_snapshot.json")
+          if not p.exists():
+              print("true")
+          else:
+              d = json.loads(p.read_text(encoding="utf-8"))
+              ts = d.get("generated_at") or ""
+              if not ts:
+                  print("true")
+              else:
+                  dt = datetime.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                  age_h = (datetime.datetime.now(datetime.timezone.utc) - dt).total_seconds() / 3600.0
+                  print("true" if age_h >= 5.5 else "false")
+          PY
+            )
+            SHOULD_RUN_PROTESTS="${PROTESTS_STALE:-true}"
           fi
 
           # 2. Decide Cloudflare Pages deploy (protects 500 deploys/month free tier)
