@@ -800,8 +800,11 @@ async function fetchAdsbFiFallback(primaryError = null) {
           return { name: box.name, ok: false, result: { error: `HTTP ${resp.status}`, visible: 0 } };
         }
         const data = await resp.json();
-        const ac = Array.isArray(data?.ac) ? data.ac : [];
-        const visible = ac.filter((a) => a && a.lat !== undefined && a.lon !== undefined).length;
+        const ac = Array.isArray(data?.aircraft) ? data.aircraft : (Array.isArray(data?.ac) ? data.ac : []);
+        let visible = ac.filter((a) => a && a.lat !== undefined && a.lon !== undefined).length;
+        if (visible === 0 && typeof data?.resultCount === "number" && data.resultCount > 0) {
+          visible = data.resultCount;
+        }
         return { name: box.name, ok: true, result: { visible } };
       } catch (e) {
         const msg = e.name === "AbortError" ? "timeout" : (e.message || String(e));

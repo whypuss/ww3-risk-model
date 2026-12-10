@@ -38,8 +38,12 @@ def _fetch_zone_adsbfi(zone: Dict[str, Any], timeout: int = 12) -> Tuple[bool, D
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            ac = data.get("ac") or []
-            visible = sum(1 for a in ac if isinstance(a, dict) and a.get("lat") is not None and a.get("lon") is not None)
+            ac = data.get("aircraft") or data.get("ac") or []
+            visible = sum(
+                1 for a in ac if isinstance(a, dict) and (a.get("lat") is not None and a.get("lon") is not None)
+            )
+            if visible == 0 and isinstance(data.get("resultCount"), int) and data["resultCount"] > 0:
+                visible = int(data["resultCount"])
             return True, {"visible": visible}
     except Exception as e:
         return False, {"error": str(e), "visible": 0}
