@@ -151,7 +151,7 @@
           "source": "Hormuz.now Live AIS / IMF PortWatch",
           "year": 2026,
           "note": "紅海襲擊持續、霍爾木茲與馬六甲海峽受無人機與水雷非對稱威脅",
-          "raw_value": "荷姆茲 24h 通航 10 艘 (油輪 4 / 在區 1148)",
+          "raw_value": "荷姆茲 24h 通航 10 艘 (油輪 4 / 在區 1112)",
           "raw_unit": "艘/24h (Hormuz.now AIS 實時監測 + 蘇伊士/馬六甲加權)",
           "source_name": "Hormuz.now Live AIS / IMF PortWatch",
           "source_url": "https://hormuz.now/",
@@ -164,7 +164,7 @@
           "scoring_rubric": "0分: 全球航運水道完全暢通安全; 25分: 海盜騷擾但商船護航有效; 50分: 單一運河因乾旱減產20%; 75分: 關鍵海峽遭受反艦導彈/無人機日常封鎖導致三分之二船舶繞道; 100分: 霍爾木茲與馬六甲完全封鎖",
           "applicability_note": "全球 80% 貨物貿易經由海運，蘇伊士與霍爾木茲海運中斷直接拉高跨國物流通脹與大國海軍軍事介入可能",
           "uncertainty_note": "商船可藉由好望角繞道吸收部分衝擊，但航行天數增加10-14天鎖死全球有效運力",
-          "retrieval_note": "自動擷取自 Hormuz.now 實時 AIS 端點（狀態: live，時間 1796912736387）。",
+          "retrieval_note": "自動擷取自 Hormuz.now 實時 AIS 端點（狀態: live，時間 1796912976388）。",
           "normalized_score": 71.8
         }
       ]

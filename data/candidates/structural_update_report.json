@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T14:26:28Z",
+  "generated_at": "2026-12-10T14:30:05Z",
   "as_of_date": "2026-12-10",
   "sources_fetched_count": 23,
   "sources_failed_count": 0,
@@ -47,7 +47,7 @@
       "old_score": 71.8,
       "new_score": 71.8,
       "old_raw": "荷姆茲 24h 通航 10 艘 (油輪 4 / 在區 1148)",
-      "new_raw": "荷姆茲 24h 通航 10 艘 (油輪 4 / 在區 1148)",
+      "new_raw": "荷姆茲 24h 通航 10 艘 (油輪 4 / 在區 1112)",
       "publication_date": "2026-12-10",
       "observation_date": "2026-12-10"
     },
@@ -107,16 +107,16 @@
     },
     {
       "indicator_id": "l3_civil_unrest_intensity",
-      "old_score": 94.0,
+      "old_score": 73.2,
       "new_score": 73.2,
-      "old_raw": 252580,
+      "old_raw": 146496,
       "new_raw": 146496,
       "publication_date": "2026-12-10",
       "observation_date": "2026-12-10"
     },
     {
       "indicator_id": "l4_military_expenditure_growth",
-      "old_score": 62.2,
+      "old_score": 70.2,
       "new_score": 70.2,
       "old_raw": "27,713 億美元 (+2.9% 年增 / GDP 2.48%)",
       "new_raw": "27,713 億美元 (+2.9% 年增 / GDP 2.48%)",
