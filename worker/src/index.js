@@ -981,7 +981,7 @@ async function fetchPolymarketMarkets(db, marketIds) {
   return results;
 }
 
-async function handleFeedsLatest(db) {
+async function handleFeedsLatest(db, refresh = false) {
   try {
     await db
       .prepare(
@@ -990,6 +990,48 @@ async function handleFeedsLatest(db) {
       .run();
   } catch (e) {
     // Ignore CREATE TABLE errors, continue to read feeds
+  }
+
+  if (refresh) {
+    // Cooldown-guarded on-demand refresh for airspace & polymarket feeds
+    try {
+      const osRow = await db.prepare("SELECT fetched_at, status FROM live_feed_snapshots WHERE feed_id = ?").bind("opensky").first();
+      const osAgeSec = osRow?.fetched_at ? (Date.now() - Date.parse(osRow.fetched_at)) / 1000 : 9999;
+      if (!osRow || osRow.status !== "ok" || osAgeSec > 300) {
+        try {
+          const airspaceData = await fetchAirspaceWithFallback();
+          await upsertFeedSnapshot(db, "opensky", "ok", airspaceData);
+        } catch (e) {
+          await upsertFeedSnapshot(db, "opensky", "error", null, e.message || String(e));
+        }
+      }
+    } catch (e) {
+      // Ignore refresh errors
+    }
+    try {
+      const pmRow = await db.prepare("SELECT fetched_at, status FROM live_feed_snapshots WHERE feed_id = ?").bind("polymarket").first();
+      const pmAgeSec = pmRow?.fetched_at ? (Date.now() - Date.parse(pmRow.fetched_at)) / 1000 : 9999;
+      if (!pmRow || pmRow.status !== "ok" || pmAgeSec > 300) {
+        try {
+          const pmIds = POLYMARKET_DEFAULT_MARKETS.map((m) => m.id);
+          const pmMarkets = await fetchPolymarketMarkets(db, pmIds);
+          if (pmMarkets.length > 0) {
+            const avgMid =
+              pmMarkets.reduce((acc, m) => acc + (m.yes_price !== null ? m.yes_price * 100 : Number(m.midpoint || 0)), 0) /
+              pmMarkets.length;
+            await upsertFeedSnapshot(db, "polymarket", "ok", {
+              markets: pmMarkets,
+              avg_yes_pct: Number(avgMid.toFixed(2)),
+              market_count: pmMarkets.length,
+            });
+          }
+        } catch (e) {
+          await upsertFeedSnapshot(db, "polymarket", "error", null, e.message || String(e));
+        }
+      }
+    } catch (e) {
+      // Ignore refresh errors
+    }
   }
 
   const feedIds = ["gdelt", "opensky", "hormuz", "polymarket"];
@@ -1065,6 +1107,18 @@ async function handleFeedsPolymarket(db) {
   const markets = await fetchPolymarketMarkets(db, marketIds);
   if (markets.length === 0) {
     return jsonResponse({ markets: [], error: "Gamma API unavailable; showing hourly pulse snapshot fallback", fallback: true });
+  }
+  try {
+    const avgMid =
+      markets.reduce((acc, m) => acc + (m.yes_price !== null ? m.yes_price * 100 : Number(m.midpoint || 0)), 0) /
+      markets.length;
+    await upsertFeedSnapshot(db, "polymarket", "ok", {
+      markets,
+      avg_yes_pct: Number(avgMid.toFixed(2)),
+      market_count: markets.length,
+    });
+  } catch (e) {
+    // Best-effort cache write; never fail endpoint response
   }
   return jsonResponse({ markets, error: null, fallback: false });
 }
@@ -1654,7 +1708,7 @@ export default {
         case "/api/data-status":
           return await handleDataStatus(db);
         case "/api/feeds/latest":
-          return await handleFeedsLatest(db);
+          return await handleFeedsLatest(db, url.searchParams.get("refresh") === "1");
         case "/api/feeds/polymarket":
           return await handleFeedsPolymarket(db);
         case "/api/protests/latest":
