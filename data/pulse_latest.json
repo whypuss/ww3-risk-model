@@ -1,7 +1,7 @@
 {
   "version": "0.6.0",
-  "computed_at": "2026-12-10T09:56:06Z",
-  "pulse_adjustment": -1.77,
+  "computed_at": "2026-12-10T11:40:27Z",
+  "pulse_adjustment": -0.5,
   "range": [
     -10.0,
     10.0
@@ -19,19 +19,19 @@
       "signal_id": "gdelt_conflict",
       "name": "GDELT 全球衝突與動盪新聞聲量強度",
       "source": "GDELT 2.0 Events 15-min Feed",
-      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261210100000.export.CSV.zip",
+      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261210114500.export.CSV.zip",
       "weight": 0.4,
       "status": "live",
-      "fetched_at": "2026-12-10T09:56:05Z",
-      "raw_value": 12.5,
+      "fetched_at": "2026-12-10T11:40:26Z",
+      "raw_value": 14.3695,
       "raw_unit": "% (15分鐘衝突/抗議事件佔比)",
-      "normalized_score": -0.1667,
-      "contribution": -0.67,
+      "normalized_score": 0.1449,
+      "contribution": 0.58,
       "details": {
-        "latest_date": "2026-12-10T10:00:00Z",
-        "export_file": "20261210100000.export.CSV",
-        "total_events": 832,
-        "conflict_events": 104,
+        "latest_date": "2026-12-10T11:45:00Z",
+        "export_file": "20261210114500.export.CSV",
+        "total_events": 1023,
+        "conflict_events": 147,
         "baseline_anchor": 13.5,
         "fallback_reason": "<urlopen error _ssl.c:994: The handshake operation timed out>",
         "formula": "clamp((raw - 13.50) / 6.00, -1.0, 1.0)"
@@ -45,7 +45,7 @@
       "source_url": "https://gamma-api.polymarket.com/markets",
       "weight": 0.35,
       "status": "live",
-      "fetched_at": "2026-12-10T09:56:05Z",
+      "fetched_at": "2026-12-10T11:40:27Z",
       "raw_value": 1.7,
       "raw_unit": "% (Yes 隱含機率)",
       "normalized_score": -0.33,
@@ -57,14 +57,14 @@
             "question": "US x Russia military clash by December 31, 2026?",
             "short": "US-RU Clash",
             "yes_price": 0.009,
-            "volume": 1090648.0808710004
+            "volume": 1090648.0808710002
           },
           {
             "id": "2749367",
             "question": "Will Russia invade a NATO country by December 31, 2026?",
             "short": "RU-NATO Invasion",
             "yes_price": 0.0125,
-            "volume": 606619.3511109999
+            "volume": 620519.351111
           },
           {
             "id": "2749382",
@@ -86,13 +86,13 @@
       "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?interval=1d&range=5d",
       "weight": 0.25,
       "status": "live",
-      "fetched_at": "2026-12-10T09:56:06Z",
-      "raw_value": 0.19,
+      "fetched_at": "2026-12-10T11:40:27Z",
+      "raw_value": 0.29,
       "raw_unit": "% (24h 漲跌幅)",
-      "normalized_score": 0.019,
-      "contribution": 0.05,
+      "normalized_score": 0.029,
+      "contribution": 0.07,
       "details": {
-        "price_usd": 89.87,
+        "price_usd": 89.96,
         "scale_anchor_pct": 10.0,
         "formula": "clamp(change_pct / 10.0, -1.0, 1.0)"
       },
