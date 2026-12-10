@@ -200,11 +200,13 @@ jobs:
           echo "Running publication release checker..."
           python scripts/fetchers/publication_checker.py --output data/candidates/publication-check.json
 
-      - name: Run real-time pulse fetcher
+      - name: Run real-time pulse & airspace fetchers
         id: pulse
         run: |
           echo "Running real-time pulse fetcher..."
           python scripts/fetchers/pulse.py --output data/pulse_latest.json
+          echo "Running strategic airspace fetcher (ADSB.fi)..."
+          python scripts/fetchers/airspace.py --output data/airspace_latest.json || true
 
       - name: Generate D1 snapshot JSON
         id: snapshot
@@ -215,12 +217,12 @@ jobs:
             --as-of-date "$TODAY_UTC" \
             --export-snapshot current_snapshot.json
 
-      - name: Push snapshot & protests to Cloudflare D1
+      - name: Push snapshot, protests & airspace to Cloudflare D1
         id: d1_push
         run: |
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "Pushing snapshot and latest protests to Cloudflare D1..."
-            python scripts/push_snapshot.py current_snapshot.json --protests data/protests_snapshot.json
+            echo "Pushing snapshot, protests, and airspace to Cloudflare D1..."
+            python scripts/push_snapshot.py current_snapshot.json --protests data/protests_snapshot.json --airspace data/airspace_latest.json
           else
             echo "::notice ::Skipping D1 push: CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID secret is not set."
           fi

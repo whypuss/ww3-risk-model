@@ -207,6 +207,44 @@ def push_protests_snapshot(
     print(f"  ✓ live_feed_snapshots['protests'] upserted (as_of={protests_data.get('as_of')}, countries={len(protests_data.get('countries', []))})")
 
 
+def push_airspace_snapshot(
+    airspace_data: Dict[str, Any],
+    account_id: str,
+    database_id: str,
+    api_token: str,
+) -> None:
+    """Upsert latest strategic airspace telemetry into live_feed_snapshots (feed_id='opensky')."""
+    if airspace_data.get("status") != "ok":
+        print("  ! Skipping airspace D1 upsert because status != ok")
+        return
+    execute_d1_query(
+        account_id,
+        database_id,
+        api_token,
+        "CREATE TABLE IF NOT EXISTS live_feed_snapshots (feed_id TEXT PRIMARY KEY, fetched_at TEXT, status TEXT, payload_json TEXT, error TEXT)",
+    )
+    fetched_at = airspace_data.get("fetched_at") or ""
+    payload = {
+        "boxes": airspace_data.get("boxes", {}),
+        "total_visible": int(airspace_data.get("total_visible", 0)),
+        "source": airspace_data.get("source", "adsb.fi"),
+    }
+    sql = (
+        "INSERT INTO live_feed_snapshots (feed_id, fetched_at, status, payload_json, error) "
+        "VALUES (?, ?, ?, ?, ?) "
+        "ON CONFLICT(feed_id) DO UPDATE SET fetched_at = excluded.fetched_at, "
+        "status = excluded.status, payload_json = excluded.payload_json, error = excluded.error"
+    )
+    execute_d1_query(
+        account_id,
+        database_id,
+        api_token,
+        sql,
+        ["opensky", fetched_at, "ok", json.dumps(payload, ensure_ascii=False), None],
+    )
+    print(f"  ✓ live_feed_snapshots['opensky'] upserted (source={payload['source']}, total_visible={payload['total_visible']})")
+
+
 def push_snapshot(
     snapshot_data: Dict[str, Any],
     account_id: Optional[str] = None,
@@ -214,6 +252,7 @@ def push_snapshot(
     api_token: Optional[str] = None,
     dry_run: bool = False,
     protests_data: Optional[Dict[str, Any]] = None,
+    airspace_data: Optional[Dict[str, Any]] = None,
 ) -> None:
     """Validate and push snapshot data to Cloudflare D1."""
     (snap_sql, snap_params), obs_statements = build_sql_statements(snapshot_data)
@@ -253,9 +292,11 @@ def push_snapshot(
         execute_d1_query(account_id, database_id, api_token, obs_sql, obs_params)
         print(f"  ✓ indicator_observations batch {idx}/{len(obs_statements)} inserted")
 
-    # 4. Optionally upsert latest protests snapshot for /api/protests/latest
+    # 4. Optionally upsert latest protests & airspace snapshots
     if protests_data and isinstance(protests_data, dict):
         push_protests_snapshot(protests_data, account_id, database_id, api_token)
+    if airspace_data and isinstance(airspace_data, dict):
+        push_airspace_snapshot(airspace_data, account_id, database_id, api_token)
 
     print(f"Successfully pushed snapshot {snap['id']} ({obs_count} observations) to D1.")
 
@@ -264,6 +305,7 @@ def main(args: Optional[List[str]] = None) -> None:
     parser = argparse.ArgumentParser(description="Push WW3 Risk Model snapshot to Cloudflare D1")
     parser.add_argument("snapshot_file", type=str, help="Path to snapshot JSON file")
     parser.add_argument("--protests", type=str, default=None, help="Optional protests_snapshot.json to sync into D1 live_feed_snapshots")
+    parser.add_argument("--airspace", type=str, default=None, help="Optional airspace_latest.json to sync into D1 live_feed_snapshots['opensky']")
     parser.add_argument("--dry-run", action="store_true", help="Validate and preview SQL without calling D1 API")
     parser.add_argument("--sqlite", type=str, help="Insert into local SQLite DB instead of Cloudflare D1")
 
@@ -290,6 +332,15 @@ def main(args: Optional[List[str]] = None) -> None:
             except Exception as e:
                 print(f"Warning: Could not parse protests JSON {p_path}: {e}", file=sys.stderr)
 
+    airspace_data = None
+    if parsed.airspace:
+        a_path = Path(parsed.airspace)
+        if a_path.exists():
+            try:
+                airspace_data = json.loads(a_path.read_text(encoding="utf-8"))
+            except Exception as e:
+                print(f"Warning: Could not parse airspace JSON {a_path}: {e}", file=sys.stderr)
+
     if parsed.sqlite:
         try:
             push_to_sqlite(parsed.sqlite, snapshot_data)
@@ -300,7 +351,12 @@ def main(args: Optional[List[str]] = None) -> None:
             sys.exit(1)
 
     try:
-        push_snapshot(snapshot_data=snapshot_data, dry_run=parsed.dry_run, protests_data=protests_data)
+        push_snapshot(
+            snapshot_data=snapshot_data,
+            dry_run=parsed.dry_run,
+            protests_data=protests_data,
+            airspace_data=airspace_data,
+        )
     except ValueError as e:
         print(f"Configuration Error: {e}", file=sys.stderr)
         sys.exit(1)

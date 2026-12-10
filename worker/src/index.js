@@ -1605,18 +1605,25 @@ async function scheduledHandler(event, env, ctx) {
     await upsertFeedSnapshot(db, "hormuz", "error", null, e.message);
   }
 
-  // OpenSky (with automatic ADSB.fi fallback on timeout / 429)
+  // OpenSky / ADSB.fi airspace feed: respect fresh hourly GitHub Actions ADSB.fi push (< 90 min)
+  // and never wipe a recent valid payload with a Cloudflare ASN block error
   const openskyRow = await db
-    .prepare("SELECT feed_id, fetched_at, status FROM live_feed_snapshots WHERE feed_id = ?")
+    .prepare("SELECT feed_id, fetched_at, status, payload_json FROM live_feed_snapshots WHERE feed_id = ?")
     .bind("opensky")
     .first();
 
-  if (shouldFetchOpenSky(openskyRow, now)) {
+  const openskyAgeMin = openskyRow?.fetched_at ? (now - new Date(openskyRow.fetched_at)) / 60000 : 9999;
+  const hasRecentValidAirspace = Boolean(openskyRow && openskyRow.status === "ok" && openskyRow.payload_json && openskyAgeMin <= 90);
+
+  if (!hasRecentValidAirspace && shouldFetchOpenSky(openskyRow, now)) {
     try {
       const airspaceData = await fetchAirspaceWithFallback();
       await upsertFeedSnapshot(db, "opensky", "ok", airspaceData);
     } catch (e) {
-      if (e.message === "OPENSKY_429") {
+      const keepPayload = openskyRow?.payload_json && openskyAgeMin <= 240;
+      if (keepPayload) {
+        // Keep last valid payload instead of blanking the card on Cloudflare ASN timeout/403
+      } else if (e.message === "OPENSKY_429") {
         await upsertFeedSnapshot(db, "opensky", "stale", null, "rate limited (429)");
       } else {
         await upsertFeedSnapshot(db, "opensky", "error", null, e.message);
