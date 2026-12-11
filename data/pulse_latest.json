@@ -1,7 +1,7 @@
 {
   "version": "0.6.0",
-  "computed_at": "2026-12-11T10:40:30Z",
-  "pulse_adjustment": -4.44,
+  "computed_at": "2026-12-11T11:40:30Z",
+  "pulse_adjustment": -4.11,
   "range": [
     -10.0,
     10.0
@@ -19,19 +19,19 @@
       "signal_id": "gdelt_conflict",
       "name": "GDELT 全球衝突與動盪新聞聲量強度",
       "source": "GDELT 2.0 Events 15-min Feed",
-      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261211104500.export.CSV.zip",
+      "source_url": "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/20261211114500.export.CSV.zip",
       "weight": 0.4,
       "status": "live",
-      "fetched_at": "2026-12-11T10:40:28Z",
-      "raw_value": 10.5712,
+      "fetched_at": "2026-12-11T11:40:29Z",
+      "raw_value": 11.1111,
       "raw_unit": "% (15分鐘衝突/抗議事件佔比)",
-      "normalized_score": -0.4881,
-      "contribution": -1.95,
+      "normalized_score": -0.3981,
+      "contribution": -1.59,
       "details": {
-        "latest_date": "2026-12-11T10:45:00Z",
-        "export_file": "20261211104500.export.CSV",
-        "total_events": 1173,
-        "conflict_events": 124,
+        "latest_date": "2026-12-11T11:45:00Z",
+        "export_file": "20261211114500.export.CSV",
+        "total_events": 900,
+        "conflict_events": 100,
         "baseline_anchor": 13.5,
         "fallback_reason": "<urlopen error _ssl.c:994: The handshake operation timed out>",
         "formula": "clamp((raw - 13.50) / 6.00, -1.0, 1.0)"
@@ -45,7 +45,7 @@
       "source_url": "https://gamma-api.polymarket.com/markets",
       "weight": 0.35,
       "status": "live",
-      "fetched_at": "2026-12-11T10:40:29Z",
+      "fetched_at": "2026-12-11T11:40:29Z",
       "raw_value": 1.43,
       "raw_unit": "% (Yes 隱含機率)",
       "normalized_score": -0.3567,
@@ -64,7 +64,7 @@
             "question": "Will Russia invade a NATO country by December 31, 2026?",
             "short": "RU-NATO Invasion",
             "yes_price": 0.0105,
-            "volume": 625690.6611109999
+            "volume": 625690.661111
           },
           {
             "id": "2749382",
@@ -86,13 +86,13 @@
       "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?interval=1d&range=5d",
       "weight": 0.25,
       "status": "live",
-      "fetched_at": "2026-12-11T10:40:30Z",
-      "raw_value": -4.95,
+      "fetched_at": "2026-12-11T11:40:30Z",
+      "raw_value": -5.08,
       "raw_unit": "% (24h 漲跌幅)",
-      "normalized_score": -0.4945,
-      "contribution": -1.24,
+      "normalized_score": -0.5081,
+      "contribution": -1.27,
       "details": {
-        "price_usd": 83.81,
+        "price_usd": 83.69,
         "scale_anchor_pct": 10.0,
         "formula": "clamp(change_pct / 10.0, -1.0, 1.0)"
       },
