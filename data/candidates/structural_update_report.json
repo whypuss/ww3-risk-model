@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-10T14:30:05Z",
-  "as_of_date": "2026-12-10",
+  "generated_at": "2026-12-11T00:40:22Z",
+  "as_of_date": "2026-12-11",
   "sources_fetched_count": 23,
   "sources_failed_count": 0,
   "sources_errors": {},
@@ -45,11 +45,11 @@
     {
       "indicator_id": "l1_maritime_chokepoints",
       "old_score": 71.8,
-      "new_score": 71.8,
-      "old_raw": "荷姆茲 24h 通航 10 艘 (油輪 4 / 在區 1148)",
-      "new_raw": "荷姆茲 24h 通航 10 艘 (油輪 4 / 在區 1112)",
-      "publication_date": "2026-12-10",
-      "observation_date": "2026-12-10"
+      "new_score": 72.9,
+      "old_raw": "荷姆茲 24h 通航 10 艘 (油輪 4 / 在區 1112)",
+      "new_raw": "荷姆茲 24h 通航 4 艘 (油輪 0 / 在區 1164)",
+      "publication_date": "2026-12-11",
+      "observation_date": "2026-12-11"
     },
     {
       "indicator_id": "l2_wealth_gini",
@@ -108,11 +108,11 @@
     {
       "indicator_id": "l3_civil_unrest_intensity",
       "old_score": 73.2,
-      "new_score": 73.2,
+      "new_score": 80.4,
       "old_raw": 146496,
-      "new_raw": 146496,
-      "publication_date": "2026-12-10",
-      "observation_date": "2026-12-10"
+      "new_raw": 160892,
+      "publication_date": "2026-12-11",
+      "observation_date": "2026-12-11"
     },
     {
       "indicator_id": "l4_military_expenditure_growth",
@@ -137,9 +137,9 @@
       "old_score": 88.0,
       "new_score": 88.0,
       "old_raw": "4 大活躍戰區 (24h抽樣衝突: 烏俄 224 / 中東 254 / 台海 80 / 南海 64)",
-      "new_raw": "4 大活躍戰區 (24h抽樣衝突: 烏俄 224 / 中東 254 / 台海 80 / 南海 64)",
-      "publication_date": "2026-12-10",
-      "observation_date": "2026-12-10"
+      "new_raw": "4 大活躍戰區 (24h抽樣衝突: 烏俄 123 / 中東 275 / 台海 84 / 南海 51)",
+      "publication_date": "2026-12-11",
+      "observation_date": "2026-12-11"
     },
     {
       "indicator_id": "l4_active_war_intensity",
