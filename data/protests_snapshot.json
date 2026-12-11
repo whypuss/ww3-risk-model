@@ -1,36 +1,43 @@
 {
   "as_of": "2026-12-11",
-  "generated_at": "2026-12-11T06:40:18Z",
+  "generated_at": "2026-12-11T12:40:20Z",
   "note": "GDELT 2.0 實時事件自動彙整（每日滾動更新）",
   "auto_updated": true,
   "weekly_events": {
-    "value": 4956,
-    "daily_estimated": 708,
-    "sampled_protests": 177,
+    "value": 4564,
+    "daily_estimated": 652,
+    "sampled_protests": 163,
     "sample_windows": 24,
     "source": "GDELT 2.0 Global Events GCS Feed (RootCode 14)",
-    "caveat": "依過去 24 小時 24 個 15 分鐘公開事件包（共 28,287 筆全球事件）按比例年／週化推算，含各類集會與示威報導"
+    "caveat": "依過去 24 小時 24 個 15 分鐘公開事件包（共 27,253 筆全球事件）按比例年／週化推算，含各類集會與示威報導"
   },
   "hotspots": [
     {
       "country": "印度",
       "name_zh": "印度",
       "flag": "🇮🇳",
-      "summary": "24h 抽樣 34 宗（日估約 136 宗）・4 獨立媒體源",
+      "summary": "24h 抽樣 31 宗（日估約 124 宗）・含暴力衝突 (1)・4 獨立媒體源",
       "next": "GDELT 每小時自動滾動追蹤（截至 2026-12-11）"
     },
     {
       "country": "美國",
       "name_zh": "美國",
       "flag": "🇺🇸",
-      "summary": "24h 抽樣 27 宗（日估約 108 宗）・含暴力衝突 (2)・4 獨立媒體源",
+      "summary": "24h 抽樣 25 宗（日估約 100 宗）・含暴力衝突 (2)・4 獨立媒體源",
       "next": "GDELT 每小時自動滾動追蹤（截至 2026-12-11）"
     },
     {
       "country": "以色列",
       "name_zh": "以色列",
       "flag": "🇮🇱",
-      "summary": "24h 抽樣 20 宗（日估約 80 宗）・4 獨立媒體源",
+      "summary": "24h 抽樣 17 宗（日估約 68 宗）・4 獨立媒體源",
+      "next": "GDELT 每小時自動滾動追蹤（截至 2026-12-11）"
+    },
+    {
+      "country": "加拿大",
+      "name_zh": "加拿大",
+      "flag": "🇨🇦",
+      "summary": "24h 抽樣 9 宗（日估約 36 宗）・4 獨立媒體源",
       "next": "GDELT 每小時自動滾動追蹤（截至 2026-12-11）"
     },
     {
@@ -39,43 +46,36 @@
       "flag": "🇱🇧",
       "summary": "24h 抽樣 8 宗（日估約 32 宗）・4 獨立媒體源",
       "next": "GDELT 每小時自動滾動追蹤（截至 2026-12-11）"
-    },
-    {
-      "country": "日本",
-      "name_zh": "日本",
-      "flag": "🇯🇵",
-      "summary": "24h 抽樣 7 宗（日估約 28 宗）・3 獨立媒體源",
-      "next": "GDELT 每小時自動滾動追蹤（截至 2026-12-11）"
     }
   ],
   "scale_bars": [
     {
       "country": "印度",
       "name_zh": "印度",
-      "value": 136,
+      "value": 124,
       "unit": "宗/日(估)",
-      "label": "日估約 136 宗（24h 抽樣 34 筆，4 來源）"
+      "label": "日估約 124 宗（24h 抽樣 31 筆，4 來源）"
     },
     {
       "country": "美國",
       "name_zh": "美國",
-      "value": 108,
+      "value": 100,
       "unit": "宗/日(估)",
-      "label": "日估約 108 宗（24h 抽樣 27 筆，4 來源）"
+      "label": "日估約 100 宗（24h 抽樣 25 筆，4 來源）"
     },
     {
       "country": "以色列",
       "name_zh": "以色列",
-      "value": 80,
+      "value": 68,
       "unit": "宗/日(估)",
-      "label": "日估約 80 宗（24h 抽樣 20 筆，4 來源）"
+      "label": "日估約 68 宗（24h 抽樣 17 筆，4 來源）"
     },
     {
-      "country": "黎巴嫩",
-      "name_zh": "黎巴嫩",
-      "value": 32,
+      "country": "加拿大",
+      "name_zh": "加拿大",
+      "value": 36,
       "unit": "宗/日(估)",
-      "label": "日估約 32 宗（24h 抽樣 8 筆，4 來源）"
+      "label": "日估約 36 宗（24h 抽樣 9 筆，4 來源）"
     }
   ],
   "themes": [
@@ -83,13 +83,9 @@
     "公民集會抗議",
     "罷工／經濟抵制",
     "暴力抗議／警民衝突",
-    "絕食／靜坐請願"
+    "封路／佔領抗爭"
   ],
   "timeline": [
-    {
-      "date": "12/10 07:00 UTC",
-      "label": "抽樣抗議 55 筆（6 個時窗）"
-    },
     {
       "date": "12/10 13:00 UTC",
       "label": "抽樣抗議 48 筆（6 個時窗）"
@@ -100,7 +96,11 @@
     },
     {
       "date": "12/11 01:00 UTC",
-      "label": "抽樣抗議 33 筆（5 個時窗）"
+      "label": "抽樣抗議 42 筆（6 個時窗）"
+    },
+    {
+      "date": "12/11 08:00 UTC",
+      "label": "抽樣抗議 32 筆（5 個時窗）"
     }
   ],
   "countries": [
@@ -110,26 +110,26 @@
       "region": "亞洲/中東",
       "level": "severe",
       "evidence": "verified",
-      "events_sampled": 34,
-      "events_daily_est": 136,
-      "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 34 筆抗議事件（推算日均約 136 宗），涵蓋 集會遊行 34 筆，主要集中於 Delhi、Simulia、India；已擷取 4 家獨立媒體來源連結供即時查證。",
+      "events_sampled": 31,
+      "events_daily_est": 124,
+      "violent_count": 1,
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 31 筆抗議事件（推算日均約 124 宗），涵蓋 暴力衝突 1 筆、集會遊行 30 筆，主要集中於 Simulia、Delhi、India；已擷取 4 家獨立媒體來源連結供即時查證。",
       "sources": [
-        {
-          "name": "Thehitavada",
-          "url": "https://www.thehitavada.com/Encyc/2026/12/10/reservation-bill-will-mark-transformative-milestone-in-womens-empowerment.html"
-        },
-        {
-          "name": "Indiatimes",
-          "url": "https://economictimes.indiatimes.com/news/india/twin-weapons-against-democracy-protest-against-sir-delimitation-held-in-delhi-30-40-detained/articleshow/136617299.cms"
-        },
-        {
-          "name": "Siasat",
-          "url": "https://www.siasat.com/30-40-detained-protesting-against-sir-delimitation-in-delhi-3597784/"
-        },
         {
           "name": "The Hindu",
           "url": "https://www.thehindu.com/news/national/andhra-pradesh/christian-groups-to-hold-rally-in-guntur-over-alleged-deletion-of-names-from-electoral-roll/article71799110.ece"
+        },
+        {
+          "name": "Outlookindia",
+          "url": "https://www.outlookindia.com/national/neha-bora-among-at-least-50-detained-at-delhi-march-against-sir-and-delimitation-bill"
+        },
+        {
+          "name": "Freepressjournal",
+          "url": "https://www.freepressjournal.in/india/allahabad-hc-quashes-journalist-satyam-vermas-nsa-detention-orders-10-lakh-compensation"
+        },
+        {
+          "name": "Asianage",
+          "url": "https://www.asianage.com/nation/neha-bora-among-30-40-detained-during-anti-sir-protest-in-delhi-2012620"
         }
       ]
     },
@@ -139,26 +139,26 @@
       "region": "美洲",
       "level": "severe",
       "evidence": "verified",
-      "events_sampled": 27,
-      "events_daily_est": 108,
+      "events_sampled": 25,
+      "events_daily_est": 100,
       "violent_count": 2,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 27 筆抗議事件（推算日均約 108 宗），涵蓋 暴力衝突 2 筆、罷工抵制 3 筆、集會遊行 22 筆，主要集中於 New York、Hocking County、Washington；已擷取 4 家獨立媒體來源連結供即時查證。",
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 25 筆抗議事件（推算日均約 100 宗），涵蓋 暴力衝突 2 筆、罷工抵制 4 筆、集會遊行 19 筆，主要集中於 New York、California、Washington；已擷取 4 家獨立媒體來源連結供即時查證。",
       "sources": [
         {
-          "name": "Logandaily",
-          "url": "http://www.logandaily.com/news/nyla-vollmer-recognized-as-an-appalachian-success-story/article_7c1e1dd2-1400-4ebb-838b-48beb5f4d0aa.html"
+          "name": "Mirrorspectator",
+          "url": "https://mirrorspectator.com/2026/12/10/armenia-russia-and-azerbaijan-a-strategy-of-buying-time/"
         },
         {
-          "name": "Minotdailynews",
-          "url": "https://www.minotdailynews.com/news/local-news/2026/12/new-odor-tool-among-updates-at-animal-ag-meeting/"
+          "name": "Fingerlakes1",
+          "url": "https://www.fingerlakes1.com/2026/12/10/still-tracking-pto-in-spreadsheets-how-hr-software-for-small-business-is-changing-hiring-and-payroll-in-new-york/"
         },
         {
-          "name": "Newstribune",
-          "url": "https://www.newstribune.com/news/2026/dec/10/hanaway-sues-five-major-agriculture-manufacturers/"
+          "name": "Townhall",
+          "url": "https://townhall.com/news/jeff-charles/2026/12/10/socialist-hasan-piker-wants-therapy-for-boy-accused-of-stomping-jacky-liang-n2687869"
         },
         {
-          "name": "Latimes",
-          "url": "https://www.latimes.com/opinion/story/2026-12-10/lax-people-mover-nithya-raman-airport-authority"
+          "name": "Abcnews",
+          "url": "https://abcnews.com/US/attorney-teen-suspect-brooklyn-chefs-death-blames-victim/story?id=138822352"
         }
       ]
     },
@@ -168,26 +168,55 @@
       "region": "亞洲/中東",
       "level": "severe",
       "evidence": "verified",
-      "events_sampled": 20,
-      "events_daily_est": 80,
+      "events_sampled": 17,
+      "events_daily_est": 68,
       "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 20 筆抗議事件（推算日均約 80 宗），涵蓋 集會遊行 20 筆，主要集中於 Israel、Jerusalem、Gaza；已擷取 4 家獨立媒體來源連結供即時查證。",
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 17 筆抗議事件（推算日均約 68 宗），涵蓋 集會遊行 17 筆，主要集中於 Jerusalem、Tel Aviv、Israel；已擷取 4 家獨立媒體來源連結供即時查證。",
       "sources": [
-        {
-          "name": "Bdnews24",
-          "url": "https://bdnews24.com/world/middle-east/meait79w03"
-        },
-        {
-          "name": "Businessghana",
-          "url": "http://www.businessghana.com/site/news/politics/361265/Israeli-parliament-expected-to-approve-new-government-with-Eisenkot-replacing-Netanyahu-as-PM"
-        },
-        {
-          "name": "Arkansasonline",
-          "url": "https://www.arkansasonline.com/news/2026/dec/10/ultra-orthodox-party-joins-eisenkot/"
-        },
         {
           "name": "Israelnationalnews",
           "url": "https://www.israelnationalnews.com/flashes/700021"
+        },
+        {
+          "name": "News",
+          "url": "https://english.news.cn/20261211/d386b4f0e97d459d944cc2c1be81e800/c.html"
+        },
+        {
+          "name": "Ynetnews",
+          "url": "https://www.ynetnews.com/article/sjceouolqg"
+        },
+        {
+          "name": "Naharnet",
+          "url": "https://naharnet.com/stories/en/324360-salam-says-no-backing-down-in-standoff-with-hezbollah-aoun-lauds-him"
+        }
+      ]
+    },
+    {
+      "name_zh": "加拿大",
+      "fips": "CA",
+      "region": "美洲",
+      "level": "large",
+      "evidence": "verified",
+      "events_sampled": 9,
+      "events_daily_est": 36,
+      "violent_count": 0,
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 9 筆抗議事件（推算日均約 36 宗），涵蓋 罷工抵制 1 筆、集會遊行 8 筆，主要集中於 Canada、Toronto、Ottawa；已擷取 4 家獨立媒體來源連結供即時查證。",
+      "sources": [
+        {
+          "name": "Citynews",
+          "url": "https://toronto.citynews.ca/2026/12/10/narendra-modi-visit-toronto-ottawa/"
+        },
+        {
+          "name": "Adn",
+          "url": "https://www.adn.com/opinions/2026/12/10/opinion-alaskas-ai-debate-and-data-center-debate-are-the-same-debate/"
+        },
+        {
+          "name": "Theepochtimes",
+          "url": "https://www.theepochtimes.com/opinion/ottawas-new-foreign-policy-underestimates-the-risks-of-engagement-with-china-6135274"
+        },
+        {
+          "name": "Thedailystar",
+          "url": "https://www.thedailystar.net/news/bangladesh/news/1971-baltimore-resistance-when-canoes-blocked-warship-4357911"
         }
       ]
     },
@@ -221,78 +250,16 @@
       ]
     },
     {
-      "name_zh": "日本",
-      "fips": "JA",
-      "region": "亞洲/中東",
-      "level": "large",
-      "evidence": "verified",
-      "events_sampled": 7,
-      "events_daily_est": 28,
-      "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 7 筆抗議事件（推算日均約 28 宗），涵蓋 集會遊行 7 筆，主要集中於 Tokyo、Meguri、Osaka；已擷取 3 家獨立媒體來源連結供即時查證。",
-      "sources": [
-        {
-          "name": "Nippon",
-          "url": "https://www.nippon.com/en/articles/-/58720"
-        },
-        {
-          "name": "Prnewswire",
-          "url": "https://www.prnewswire.com/news-releases/xpert-inc-brings-owl-ai-subtitle-glasses-to-japanese-theaters-after-first-paid-pilot-at-osakas-umeda-arts-theater-302963277.html"
-        },
-        {
-          "name": "Marinelink",
-          "url": "https://www.marinelink.com/news/inside-genbu-japans-autonomous-commercial-544968"
-        }
-      ]
-    },
-    {
-      "name_zh": "加拿大",
-      "fips": "CA",
-      "region": "美洲",
-      "level": "large",
-      "evidence": "verified",
-      "events_sampled": 6,
-      "events_daily_est": 24,
-      "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 6 筆抗議事件（推算日均約 24 宗），涵蓋 罷工抵制 1 筆、集會遊行 5 筆，主要集中於 Montreal、Toronto、Canada；已擷取 4 家獨立媒體來源連結供即時查證。",
-      "sources": [
-        {
-          "name": "Irishtimes",
-          "url": "https://www.irishtimes.com/world/2026/12/10/mark-carneys-liberals-strengthen-grip-on-power-in-canada-despite-losses/"
-        },
-        {
-          "name": "Citynews",
-          "url": "https://toronto.citynews.ca/2026/12/10/narendra-modi-visit-toronto-ottawa/"
-        },
-        {
-          "name": "Adn",
-          "url": "https://www.adn.com/opinions/2026/12/10/opinion-alaskas-ai-debate-and-data-center-debate-are-the-same-debate/"
-        },
-        {
-          "name": "Theepochtimes",
-          "url": "https://www.theepochtimes.com/opinion/ottawas-new-foreign-policy-underestimates-the-risks-of-engagement-with-china-6135274"
-        }
-      ]
-    },
-    {
       "name_zh": "英國",
       "fips": "UK",
       "region": "歐洲",
       "level": "large",
       "evidence": "verified",
-      "events_sampled": 6,
-      "events_daily_est": 24,
-      "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 6 筆抗議事件（推算日均約 24 宗），涵蓋 罷工抵制 1 筆、集會遊行 5 筆，主要集中於 London、Salisbury Plain、Whitehall；已擷取 4 家獨立媒體來源連結供即時查證。",
+      "events_sampled": 5,
+      "events_daily_est": 20,
+      "violent_count": 1,
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 5 筆抗議事件（推算日均約 20 宗），涵蓋 暴力衝突 1 筆、罷工抵制 1 筆、集會遊行 3 筆，主要集中於 United Kingdom、Salisbury Plain、London；已擷取 4 家獨立媒體來源連結供即時查證。",
       "sources": [
-        {
-          "name": "Londonlovesbusiness",
-          "url": "https://londonlovesbusiness.com/the-road-to-the-poll-tax-riots-how-thatchers-flagship-reform-became-a-national-rebellion/"
-        },
-        {
-          "name": "Bresciaoggi",
-          "url": "https://www.bresciaoggi.it/news/mondo/londra-attivisti-peta-protestano-per-i-diritti-degli-animali-1.13208661"
-        },
         {
           "name": "Dazeddigital",
           "url": "https://www.dazeddigital.com/art-photography/article/71465/1/dazed-club-spotlight-december-2026"
@@ -300,6 +267,39 @@
         {
           "name": "Times of India",
           "url": "https://timesofindia.indiatimes.com/world/uk/british-researchers-built-the-uosat-2-satellite-in-just-six-months-and-launched-it-in-1984-and-26-years-later-it-was-still-transmitting-using-sunlight-alone/articleshow/136585501.cms"
+        },
+        {
+          "name": "Theaviationist",
+          "url": "https://theaviationist.com/2026/12/10/anduril-uk-project-nyx/"
+        },
+        {
+          "name": "AllAfrica",
+          "url": "https://allafrica.com/stories/202612110082.html"
+        }
+      ]
+    },
+    {
+      "name_zh": "南韓",
+      "fips": "KS",
+      "region": "亞洲/中東",
+      "level": "large",
+      "evidence": "verified",
+      "events_sampled": 5,
+      "events_daily_est": 20,
+      "violent_count": 0,
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 5 筆抗議事件（推算日均約 20 宗），涵蓋 罷工抵制 2 筆、集會遊行 3 筆，主要集中於 Seoul；已擷取 3 家獨立媒體來源連結供即時查證。",
+      "sources": [
+        {
+          "name": "Hngn",
+          "url": "https://www.hngn.com/articles/274099/20261210/south-korea-impeaches-chief-justice-first-time-history.htm"
+        },
+        {
+          "name": "Netscape",
+          "url": "https://isp.netscape.com:443/news/world/story/0001/20261210/a3dc201c382033fb6e8afaebb1b7aa0c"
+        },
+        {
+          "name": "Kbs",
+          "url": "https://world.kbs.co.kr/service/news_view.htm?lang=e&Seq_Code=206158"
         }
       ]
     },
@@ -309,15 +309,11 @@
       "region": "亞洲/中東",
       "level": "large",
       "evidence": "verified",
-      "events_sampled": 5,
-      "events_daily_est": 20,
+      "events_sampled": 4,
+      "events_daily_est": 16,
       "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 5 筆抗議事件（推算日均約 20 宗），涵蓋 集會遊行 5 筆，主要集中於 China；已擷取 4 家獨立媒體來源連結供即時查證。",
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 4 筆抗議事件（推算日均約 16 宗），涵蓋 集會遊行 4 筆，主要集中於 China；已擷取 3 家獨立媒體來源連結供即時查證。",
       "sources": [
-        {
-          "name": "Rttnews",
-          "url": "https://www.rttnews.com/3722002/proqr-stock-up-after-positive-ax-0810-phase-1-results.aspx"
-        },
         {
           "name": "Ibtimes",
           "url": "https://www.ibtimes.com.au/nvidia-ceo-jensen-huang-one-dollar-salary-2028-1880254"
@@ -333,35 +329,6 @@
       ]
     },
     {
-      "name_zh": "南韓",
-      "fips": "KS",
-      "region": "亞洲/中東",
-      "level": "large",
-      "evidence": "verified",
-      "events_sampled": 5,
-      "events_daily_est": 20,
-      "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 5 筆抗議事件（推算日均約 20 宗），涵蓋 罷工抵制 2 筆、集會遊行 3 筆，主要集中於 Seoul；已擷取 4 家獨立媒體來源連結供即時查證。",
-      "sources": [
-        {
-          "name": "Prnewswire",
-          "url": "https://www.prnewswire.com/news-releases/xpert-inc-brings-owl-ai-subtitle-glasses-to-japanese-theaters-after-first-paid-pilot-at-osakas-umeda-arts-theater-302963277.html"
-        },
-        {
-          "name": "News",
-          "url": "https://english.news.cn/20261210/fafac65b01f049a694ce4241cc946b56/c.html"
-        },
-        {
-          "name": "Hngn",
-          "url": "https://www.hngn.com/articles/274099/20261210/south-korea-impeaches-chief-justice-first-time-history.htm"
-        },
-        {
-          "name": "Netscape",
-          "url": "https://isp.netscape.com:443/news/world/story/0001/20261210/a3dc201c382033fb6e8afaebb1b7aa0c"
-        }
-      ]
-    },
-    {
       "name_zh": "印尼",
       "fips": "ID",
       "region": "亞洲/中東",
@@ -370,12 +337,8 @@
       "events_sampled": 4,
       "events_daily_est": 16,
       "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 4 筆抗議事件（推算日均約 16 宗），涵蓋 集會遊行 4 筆，主要集中於 Jakarta、Antara；已擷取 3 家獨立媒體來源連結供即時查證。",
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 4 筆抗議事件（推算日均約 16 宗），涵蓋 集會遊行 4 筆，主要集中於 Jakarta；已擷取 3 家獨立媒體來源連結供即時查證。",
       "sources": [
-        {
-          "name": "Asiaone",
-          "url": "https://www.asiaone.com:443/asia/papuan-students-stage-protests-multiple-indonesian-cities-calling-referendum"
-        },
         {
           "name": "Times of India",
           "url": "https://timesofindia.indiatimes.com/world/rest-of-world/papuan-students-stage-protests-across-indonesian-cities-demand-independence-referendum/articleshow/136626833.cms"
@@ -383,40 +346,31 @@
         {
           "name": "Thestar",
           "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/10/asean-news-headlines-as-at-10pm-on-thursday-dec-10"
-        }
-      ]
-    },
-    {
-      "name_zh": "葉門",
-      "fips": "YM",
-      "region": "亞洲/中東",
-      "level": "severe",
-      "evidence": "single",
-      "events_sampled": 3,
-      "events_daily_est": 12,
-      "violent_count": 3,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 3 筆抗議事件（推算日均約 12 宗），涵蓋 暴力衝突 3 筆，主要集中於 National Museum、Sanaa；已擷取 1 家獨立媒體來源連結供即時查證。",
-      "sources": [
+        },
         {
-          "name": "Theartnewspaper",
-          "url": "https://www.theartnewspaper.com/2026/12/10/after-a-perilous-year-heritage-remains-under-fire-across-the-middle-east-and-north-africa"
+          "name": "Asiaone",
+          "url": "https://www.asiaone.com:443/asia/indonesian-parliamentarian-delivers-rare-rebuke-jakartas-militaristic-papua-policy"
         }
       ]
     },
     {
-      "name_zh": "蘇丹",
-      "fips": "SU",
+      "name_zh": "奈及利亞",
+      "fips": "NI",
       "region": "非洲",
-      "level": "severe",
-      "evidence": "single",
+      "level": "active",
+      "evidence": "verified",
       "events_sampled": 3,
       "events_daily_est": 12,
-      "violent_count": 3,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 3 筆抗議事件（推算日均約 12 宗），涵蓋 暴力衝突 3 筆，主要集中於 Khartoum；已擷取 1 家獨立媒體來源連結供即時查證。",
+      "violent_count": 0,
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 3 筆抗議事件（推算日均約 12 宗），涵蓋 集會遊行 3 筆，主要集中於 Benue、Rivers State；已擷取 2 家獨立媒體來源連結供即時查證。",
       "sources": [
         {
-          "name": "Theartnewspaper",
-          "url": "https://www.theartnewspaper.com/2026/12/10/after-a-perilous-year-heritage-remains-under-fire-across-the-middle-east-and-north-africa"
+          "name": "Punchng",
+          "url": "https://punchng.com/alia-didnt-borrow-n19-7m-to-fund-political-activities-aide/"
+        },
+        {
+          "name": "Thetidenewsonline",
+          "url": "https://www.thetidenewsonline.com/2026/12/rsg-promises-to-intervene-over-unpaid-retirees-gratuities/"
         }
       ]
     },
@@ -438,19 +392,23 @@
       ]
     },
     {
-      "name_zh": "斯里蘭卡",
-      "fips": "CE",
+      "name_zh": "伊拉克",
+      "fips": "IZ",
       "region": "亞洲/中東",
-      "level": "active",
-      "evidence": "single",
-      "events_sampled": 3,
-      "events_daily_est": 12,
-      "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 3 筆抗議事件（推算日均約 12 宗），涵蓋 集會遊行 3 筆，主要集中於 Sri Lanka、Jaffna District、Vavuniya；已擷取 1 家獨立媒體來源連結供即時查證。",
+      "level": "severe",
+      "evidence": "verified",
+      "events_sampled": 2,
+      "events_daily_est": 8,
+      "violent_count": 2,
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 2 筆抗議事件（推算日均約 8 宗），涵蓋 暴力衝突 2 筆，主要集中於 Baghdad、Nimrud；已擷取 2 家獨立媒體來源連結供即時查證。",
       "sources": [
         {
-          "name": "Lankanewspapers",
-          "url": "https://www.lankanewspapers.com/2026/12/10/sri-lanka-s-labour-unrest-deepens-as-multiple-unions-threaten-strikes-over-pay-and-allowances"
+          "name": "Thenationalnews",
+          "url": "https://www.thenationalnews.com/news/mena/2026/12/10/after-nearly-two-years-in-the-dark-iraqs-treasures-at-national-museum-are-lit-up-again/"
+        },
+        {
+          "name": "Tribune",
+          "url": "https://tribune.com.pk/story/2645067/iraqs-national-museum-reopens-with-recovered-gilgamesh-tablet"
         }
       ]
     },
@@ -497,74 +455,95 @@
       ]
     },
     {
-      "name_zh": "西班牙",
-      "fips": "SP",
+      "name_zh": "意大利",
+      "fips": "IT",
       "region": "歐洲",
       "level": "active",
       "evidence": "verified",
       "events_sampled": 2,
       "events_daily_est": 8,
       "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 2 筆抗議事件（推算日均約 8 宗），涵蓋 罷工抵制 1 筆、集會遊行 1 筆，主要集中於 Madrid、Barcelona；已擷取 2 家獨立媒體來源連結供即時查證。",
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 2 筆抗議事件（推算日均約 8 宗），涵蓋 集會遊行 2 筆，主要集中於 Italy、Emilia-Romagna；已擷取 2 家獨立媒體來源連結供即時查證。",
       "sources": [
         {
-          "name": "Erkansaka",
-          "url": "https://erkansaka.net/2026/12/10/we-are-not-alone-europes-shrinking-civic-space-when-the-right-to-protest-becomes-a-liability/"
+          "name": "Moneycontrol",
+          "url": "https://www.moneycontrol.com/news/india/karnataka-assembly-passes-anti-conversion-law-repeal-bill-bjp-accuses-congress-of-bringing-bills-against-hindus-14101154.html"
         },
         {
-          "name": "Socialistworker",
-          "url": "https://socialistworker.co.uk/international/left-must-unite-after-far-right-win-in-spanish-state/"
+          "name": "Vir",
+          "url": "https://vir.com.vn/vietnams-ceramics-and-stone-sectors-look-to-italy-for-upgrades-167087.html"
         }
       ]
     },
     {
-      "name_zh": "俄羅斯",
-      "fips": "RS",
+      "name_zh": "法國",
+      "fips": "FR",
       "region": "歐洲",
-      "level": "large",
-      "evidence": "single",
+      "level": "active",
+      "evidence": "verified",
       "events_sampled": 2,
       "events_daily_est": 8,
       "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 2 筆抗議事件（推算日均約 8 宗），涵蓋 罷工抵制 2 筆，主要集中於 Moscow；已擷取 1 家獨立媒體來源連結供即時查證。",
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 2 筆抗議事件（推算日均約 8 宗），涵蓋 罷工抵制 1 筆、集會遊行 1 筆，主要集中於 France、Paris；已擷取 2 家獨立媒體來源連結供即時查證。",
       "sources": [
         {
-          "name": "Dailymail",
-          "url": "https://www.dailymail.com/news/article-16359037/Zelensky-ungrateful-US-support-needs-appreciation-gratitude-Marco-Rubio-says-Ukraine-president-said-White-House-does-not-want-Ukraine-win-war.html"
+          "name": "Connexionfrance",
+          "url": "https://www.connexionfrance.com/money/eu-approves-plan-to-launch-digital-euro-by-2029-what-is-this/834641"
+        },
+        {
+          "name": "Thelocal",
+          "url": "https://www.thelocal.fr/20261211/protests-what-to-expect-in-france-the-weekend-before-christmas"
         }
       ]
     },
     {
-      "name_zh": "奈及利亞",
-      "fips": "NI",
-      "region": "非洲",
+      "name_zh": "古巴",
+      "fips": "CU",
+      "region": "美洲",
       "level": "active",
       "evidence": "single",
       "events_sampled": 2,
       "events_daily_est": 8,
       "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 2 筆抗議事件（推算日均約 8 宗），涵蓋 集會遊行 2 筆，主要集中於 Benue；已擷取 1 家獨立媒體來源連結供即時查證。",
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 2 筆抗議事件（推算日均約 8 宗），涵蓋 集會遊行 2 筆，主要集中於 Guanajay；已擷取 1 家獨立媒體來源連結供即時查證。",
       "sources": [
         {
-          "name": "Punchng",
-          "url": "https://punchng.com/alia-didnt-borrow-n19-7m-to-fund-political-activities-aide/"
+          "name": "Cubaheadlines",
+          "url": "https://www.cubaheadlines.com/articles/347805"
         }
       ]
     },
     {
-      "name_zh": "希臘",
-      "fips": "GR",
-      "region": "歐洲",
+      "name_zh": "巴勒斯坦（約旦河西岸）",
+      "fips": "WE",
+      "region": "亞洲/中東",
       "level": "active",
       "evidence": "single",
       "events_sampled": 2,
       "events_daily_est": 8,
       "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 2 筆抗議事件（推算日均約 8 宗），涵蓋 集會遊行 2 筆，主要集中於 Greece；已擷取 1 家獨立媒體來源連結供即時查證。",
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 2 筆抗議事件（推算日均約 8 宗），涵蓋 集會遊行 2 筆，主要集中於 Bethlehem；已擷取 1 家獨立媒體來源連結供即時查證。",
       "sources": [
         {
-          "name": "Naftemporiki",
-          "url": "https://www.naftemporiki.gr/english/2201035/onex-lockheed-martin-and-hanwha-ocean-sign-strategic-agreement-to-develop-greeces-submarine-capabilities/"
+          "name": "Jns",
+          "url": "https://www.jns.org/news/israel-news/bethlehem-catholic-school-closes-amid-islamist-pressure"
+        }
+      ]
+    },
+    {
+      "name_zh": "日本",
+      "fips": "JA",
+      "region": "亞洲/中東",
+      "level": "active",
+      "evidence": "single",
+      "events_sampled": 2,
+      "events_daily_est": 8,
+      "violent_count": 0,
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 2 筆抗議事件（推算日均約 8 宗），涵蓋 集會遊行 2 筆，主要集中於 Meguri；已擷取 1 家獨立媒體來源連結供即時查證。",
+      "sources": [
+        {
+          "name": "Marinelink",
+          "url": "https://www.marinelink.com/news/inside-genbu-japans-autonomous-commercial-544968"
         }
       ]
     },
@@ -603,87 +582,36 @@
       ]
     },
     {
-      "name_zh": "伊拉克",
-      "fips": "IZ",
+      "name_zh": "阿根廷",
+      "fips": "AR",
+      "region": "美洲",
+      "level": "active",
+      "evidence": "single",
+      "events_sampled": 2,
+      "events_daily_est": 8,
+      "violent_count": 0,
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 2 筆抗議事件（推算日均約 8 宗），涵蓋 集會遊行 2 筆，主要集中於 Buenos Aires；已擷取 1 家獨立媒體來源連結供即時查證。",
+      "sources": [
+        {
+          "name": "Slguardian",
+          "url": "https://slguardian.org/argentina-protesters-defend-democratic-legacy-as-opposition-to-milei-intensifies/"
+        }
+      ]
+    },
+    {
+      "name_zh": "葉門",
+      "fips": "YM",
       "region": "亞洲/中東",
       "level": "active",
       "evidence": "single",
       "events_sampled": 1,
       "events_daily_est": 4,
       "violent_count": 1,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 暴力衝突 1 筆，主要集中於 Baghdad；已擷取 1 家獨立媒體來源連結供即時查證。",
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 暴力衝突 1 筆，主要集中於 Khadar；已擷取 1 家獨立媒體來源連結供即時查證。",
       "sources": [
         {
-          "name": "Thenationalnews",
-          "url": "https://www.thenationalnews.com/news/mena/2026/12/10/after-nearly-two-years-in-the-dark-iraqs-treasures-at-national-museum-are-lit-up-again/"
-        }
-      ]
-    },
-    {
-      "name_zh": "敘利亞",
-      "fips": "SY",
-      "region": "亞洲/中東",
-      "level": "active",
-      "evidence": "single",
-      "events_sampled": 1,
-      "events_daily_est": 4,
-      "violent_count": 1,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 暴力衝突 1 筆，主要集中於 Idlib；已擷取 1 家獨立媒體來源連結供即時查證。",
-      "sources": [
-        {
-          "name": "Theartnewspaper",
-          "url": "https://www.theartnewspaper.com/2026/12/10/after-a-perilous-year-heritage-remains-under-fire-across-the-middle-east-and-north-africa"
-        }
-      ]
-    },
-    {
-      "name_zh": "比利時",
-      "fips": "BE",
-      "region": "歐洲",
-      "level": "active",
-      "evidence": "single",
-      "events_sampled": 1,
-      "events_daily_est": 4,
-      "violent_count": 1,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 暴力衝突 1 筆，主要集中於 Belgium；已擷取 1 家獨立媒體來源連結供即時查證。",
-      "sources": [
-        {
-          "name": "Theartnewspaper",
-          "url": "https://www.theartnewspaper.com/2026/12/10/after-a-perilous-year-heritage-remains-under-fire-across-the-middle-east-and-north-africa"
-        }
-      ]
-    },
-    {
-      "name_zh": "亞美尼亞",
-      "fips": "AM",
-      "region": "歐洲",
-      "level": "active",
-      "evidence": "single",
-      "events_sampled": 1,
-      "events_daily_est": 4,
-      "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 集會遊行 1 筆，主要集中於 Armenia；已擷取 1 家獨立媒體來源連結供即時查證。",
-      "sources": [
-        {
-          "name": "Pan",
-          "url": "https://www.pan.am/en/628637"
-        }
-      ]
-    },
-    {
-      "name_zh": "匈牙利",
-      "fips": "HU",
-      "region": "歐洲",
-      "level": "active",
-      "evidence": "single",
-      "events_sampled": 1,
-      "events_daily_est": 4,
-      "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 集會遊行 1 筆，主要集中於 Hungary；已擷取 1 家獨立媒體來源連結供即時查證。",
-      "sources": [
-        {
-          "name": "Erkansaka",
-          "url": "https://erkansaka.net/2026/12/10/we-are-not-alone-europes-shrinking-civic-space-when-the-right-to-protest-becomes-a-liability/"
+          "name": "AllAfrica",
+          "url": "https://allafrica.com/stories/202612110082.html"
         }
       ]
     },
@@ -739,36 +667,19 @@
       ]
     },
     {
-      "name_zh": "意大利",
-      "fips": "IT",
-      "region": "歐洲",
+      "name_zh": "斯里蘭卡",
+      "fips": "CE",
+      "region": "亞洲/中東",
       "level": "active",
       "evidence": "single",
       "events_sampled": 1,
       "events_daily_est": 4,
       "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 集會遊行 1 筆，主要集中於 Italy；已擷取 1 家獨立媒體來源連結供即時查證。",
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 集會遊行 1 筆，主要集中於 Batticaloa；已擷取 1 家獨立媒體來源連結供即時查證。",
       "sources": [
         {
-          "name": "Moneycontrol",
-          "url": "https://www.moneycontrol.com/news/india/karnataka-assembly-passes-anti-conversion-law-repeal-bill-bjp-accuses-congress-of-bringing-bills-against-hindus-14101154.html"
-        }
-      ]
-    },
-    {
-      "name_zh": "法國",
-      "fips": "FR",
-      "region": "歐洲",
-      "level": "active",
-      "evidence": "single",
-      "events_sampled": 1,
-      "events_daily_est": 4,
-      "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 罷工抵制 1 筆，主要集中於 France；已擷取 1 家獨立媒體來源連結供即時查證。",
-      "sources": [
-        {
-          "name": "Connexionfrance",
-          "url": "https://www.connexionfrance.com/money/eu-approves-plan-to-launch-digital-euro-by-2029-what-is-this/834641"
+          "name": "Tamilguardian",
+          "url": "https://www.tamilguardian.com/content/sri-lankan-government-says-mayilathamadu-grazing-dispute-be-resolved-through-courts-and"
         }
       ]
     },
@@ -807,56 +718,73 @@
       ]
     },
     {
-      "name_zh": "羅馬尼亞",
-      "fips": "RO",
+      "name_zh": "荷蘭",
+      "fips": "NL",
       "region": "歐洲",
       "level": "active",
       "evidence": "single",
       "events_sampled": 1,
       "events_daily_est": 4,
       "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 集會遊行 1 筆，主要集中於 Rosia Montana；已擷取 1 家獨立媒體來源連結供即時查證。",
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 集會遊行 1 筆，主要集中於 Netherlands；已擷取 1 家獨立媒體來源連結供即時查證。",
       "sources": [
         {
-          "name": "Opinionnigeria",
-          "url": "https://www.opinionnigeria.com/romania-beat-a-6-5-billion-claim-rewrite-the-treaties-by-fransiscus-nanga-roka/"
+          "name": "Asiaone",
+          "url": "https://www.asiaone.com:443/asia/indonesian-parliamentarian-delivers-rare-rebuke-jakartas-militaristic-papua-policy"
         }
       ]
     },
     {
-      "name_zh": "菲律賓",
-      "fips": "RP",
+      "name_zh": "西班牙",
+      "fips": "SP",
+      "region": "歐洲",
+      "level": "active",
+      "evidence": "single",
+      "events_sampled": 1,
+      "events_daily_est": 4,
+      "violent_count": 0,
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 罷工抵制 1 筆，主要集中於 Barcelona；已擷取 1 家獨立媒體來源連結供即時查證。",
+      "sources": [
+        {
+          "name": "Socialistworker",
+          "url": "https://socialistworker.co.uk/international/left-must-unite-after-far-right-win-in-spanish-state/"
+        }
+      ]
+    },
+    {
+      "name_zh": "越南",
+      "fips": "VM",
       "region": "亞洲/中東",
       "level": "active",
       "evidence": "single",
       "events_sampled": 1,
       "events_daily_est": 4,
       "violent_count": 0,
-      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 集會遊行 1 筆，主要集中於 Manila；已擷取 1 家獨立媒體來源連結供即時查證。",
+      "summary": "近 24 小時 GDELT 監測抽樣錄得 1 筆抗議事件（推算日均約 4 宗），涵蓋 集會遊行 1 筆，主要集中於 Ho Chi Minh City；已擷取 1 家獨立媒體來源連結供即時查證。",
       "sources": [
         {
-          "name": "Rappler",
-          "url": "https://www.rappler.com/philippines/recap-anti-corruption-protest-december-2026/"
+          "name": "Vir",
+          "url": "https://vir.com.vn/vietnams-ceramics-and-stone-sectors-look-to-italy-for-upgrades-167087.html"
         }
       ]
     }
   ],
   "key_observations": [
-    "本快照於 2026-12-11T06:40:18Z 由 GDELT 2.0 全球事件串流全自動彙整（抽樣 24 個 15 分鐘視窗，覆蓋 28,287 筆全球事件），消除人工停滯。",
-    "近 24 小時抽樣共錄得 177 筆抗議事件（推算單週約 4,956 宗），涵蓋 36 個具名國家（多源核實 13 國、高強度衝突 5 國）。",
-    "活躍熱點集中於 印度、美國、以色列；區域分佈為 亞洲/中東 15 國、歐洲 13 國、非洲 5 國，每國均附真實新聞原始連結供查核。"
+    "本快照於 2026-12-11T12:40:20Z 由 GDELT 2.0 全球事件串流全自動彙整（抽樣 24 個 15 分鐘視窗，覆蓋 27,253 筆全球事件），消除人工停滯。",
+    "近 24 小時抽樣共錄得 163 筆抗議事件（推算單週約 4,564 宗），涵蓋 32 個具名國家（多源核實 15 國、高強度衝突 4 國）。",
+    "活躍熱點集中於 印度、美國、以色列；區域分佈為 亞洲/中東 15 國、歐洲 8 國、美洲 5 國，每國均附真實新聞原始連結供查核。"
   ],
   "gdelt_telemetry": {
-    "total_events_sampled": 28287,
-    "total_protests_sampled": 177,
-    "daily_protests_estimated": 708,
-    "annualized_protests_estimated": 258420,
-    "total_conflicts_sampled": 3537,
+    "total_events_sampled": 27253,
+    "total_protests_sampled": 163,
+    "daily_protests_estimated": 652,
+    "annualized_protests_estimated": 237980,
+    "total_conflicts_sampled": 3507,
     "theater_conflicts_sampled": {
-      "ukraine_russia": 99,
-      "middle_east": 254,
-      "taiwan_strait": 77,
-      "south_china_sea": 44
+      "ukraine_russia": 137,
+      "middle_east": 307,
+      "taiwan_strait": 68,
+      "south_china_sea": 79
     },
     "sample_windows": 24
   }
