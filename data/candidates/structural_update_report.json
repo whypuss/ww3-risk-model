@@ -1,10 +1,17 @@
 {
-  "generated_at": "2026-12-11T00:40:22Z",
-  "as_of_date": "2026-12-11",
-  "sources_fetched_count": 23,
-  "sources_failed_count": 0,
-  "sources_errors": {},
-  "indicators_updated_count": 20,
+  "generated_at": "2026-12-12T00:41:37Z",
+  "as_of_date": "2026-12-12",
+  "sources_fetched_count": 17,
+  "sources_failed_count": 6,
+  "sources_errors": {
+    "wb_milex_gdp": "HTTP fetch failed for https://api.worldbank.org/v2/country/WLD/indicator/MS.MIL.XPND.GD.ZS?format=json&date=2019:2026&per_page=100: The read operation timed out",
+    "wb_unemp": "HTTP fetch failed for https://api.worldbank.org/v2/country/WLD/indicator/SL.UEM.TOTL.ZS?format=json&date=2019:2026&per_page=100: The read operation timed out",
+    "wb_fossil": "HTTP fetch failed for https://api.worldbank.org/v2/country/WLD/indicator/EG.USE.COMM.FO.ZS?format=json&date=2019:2026&per_page=100: The read operation timed out",
+    "wb_youth_unemp": "HTTP fetch failed for https://api.worldbank.org/v2/country/WLD/indicator/SL.UEM.1524.ZS?format=json&date=2019:2026&per_page=100: The read operation timed out",
+    "wb_tfr": "HTTP fetch failed for https://api.worldbank.org/v2/country/WLD;CHN;KOR;JPN;RUS;DEU;USA/indicator/SP.DYN.TFRT.IN?format=json&date=2019:2026&per_page=100: The read operation timed out",
+    "wb_gini_major": "HTTP fetch failed for https://api.worldbank.org/v2/country/USA;CHN;IND;BRA;DEU;GBR;FRA;IDN;MEX;ZAF/indicator/SI.POV.GINI?format=json&date=2019:2026&per_page=100: The read operation timed out"
+  },
+  "indicators_updated_count": 18,
   "changes": [
     {
       "indicator_id": "l1_food_security",
@@ -27,9 +34,9 @@
     {
       "indicator_id": "l1_energy_vulnerability",
       "old_score": 59.8,
-      "new_score": 59.8,
+      "new_score": 60.0,
       "old_raw": "86.2% (OWID 一次能源 2025) / 80.1% (WB 終端)",
-      "new_raw": "86.2% (OWID 一次能源 2025) / 80.1% (WB 終端)",
+      "new_raw": "86.2% (OWID 一次能源 2025) / 80.2% (WB 終端)",
       "publication_date": "2026-06-20",
       "observation_date": "2025"
     },
@@ -44,21 +51,21 @@
     },
     {
       "indicator_id": "l1_maritime_chokepoints",
-      "old_score": 71.8,
-      "new_score": 72.9,
-      "old_raw": "荷姆茲 24h 通航 10 艘 (油輪 4 / 在區 1112)",
-      "new_raw": "荷姆茲 24h 通航 4 艘 (油輪 0 / 在區 1164)",
-      "publication_date": "2026-12-11",
-      "observation_date": "2026-12-11"
+      "old_score": 72.9,
+      "new_score": 72.5,
+      "old_raw": "荷姆茲 24h 通航 4 艘 (油輪 0 / 在區 1164)",
+      "new_raw": "荷姆茲 24h 通航 6 艘 (油輪 2 / 在區 1116)",
+      "publication_date": "2026-12-12",
+      "observation_date": "2026-12-12"
     },
     {
       "indicator_id": "l2_wealth_gini",
       "old_score": 71.3,
       "new_score": 71.3,
       "old_raw": "36.44% (前1%財富) / Gini 38.0 (10大經濟體)",
-      "new_raw": "36.44% (前1%財富) / Gini 38.0 (10大經濟體)",
-      "publication_date": "2026-07-01",
-      "observation_date": "2024/2025"
+      "new_raw": "36.44%",
+      "publication_date": "2026-01-15",
+      "observation_date": "2024"
     },
     {
       "indicator_id": "l2_peaceful_redistribution",
@@ -79,20 +86,11 @@
       "observation_date": "2025"
     },
     {
-      "indicator_id": "l3_unemployment_underemployment",
-      "old_score": 50.4,
-      "new_score": 50.4,
-      "old_raw": "4.79% 失業率 (廣義就業缺口估 10.1%)",
-      "new_raw": "4.79% 失業率 (廣義就業缺口估 10.1%)",
-      "publication_date": "2026-07-01",
-      "observation_date": "2025"
-    },
-    {
       "indicator_id": "l3_youth_unemployment",
       "old_score": 66.8,
       "new_score": 66.8,
       "old_raw": "20.05% NEET / 13.4% (青年失業率 2025)",
-      "new_raw": "20.05% NEET / 13.4% (青年失業率 2025)",
+      "new_raw": "20.05% NEET",
       "publication_date": "2026-07-01",
       "observation_date": "2025"
     },
@@ -107,19 +105,19 @@
     },
     {
       "indicator_id": "l3_civil_unrest_intensity",
-      "old_score": 73.2,
-      "new_score": 80.4,
-      "old_raw": 146496,
-      "new_raw": 160892,
-      "publication_date": "2026-12-11",
-      "observation_date": "2026-12-11"
+      "old_score": 80.4,
+      "new_score": 72.4,
+      "old_raw": 160892,
+      "new_raw": 144803,
+      "publication_date": "2026-12-12",
+      "observation_date": "2026-12-12"
     },
     {
       "indicator_id": "l4_military_expenditure_growth",
       "old_score": 70.2,
-      "new_score": 70.2,
+      "new_score": 67.6,
       "old_raw": "27,713 億美元 (+2.9% 年增 / GDP 2.48%)",
-      "new_raw": "27,713 億美元 (+2.9% 年增 / GDP 2.48%)",
+      "new_raw": "27,713 億美元 (+2.9% 年增 / GDP 2.40%)",
       "publication_date": "2026-04-28",
       "observation_date": "2025"
     },
@@ -136,10 +134,10 @@
       "indicator_id": "l4_territorial_flashpoints",
       "old_score": 88.0,
       "new_score": 88.0,
-      "old_raw": "4 大活躍戰區 (24h抽樣衝突: 烏俄 224 / 中東 254 / 台海 80 / 南海 64)",
-      "new_raw": "4 大活躍戰區 (24h抽樣衝突: 烏俄 123 / 中東 275 / 台海 84 / 南海 51)",
-      "publication_date": "2026-12-11",
-      "observation_date": "2026-12-11"
+      "old_raw": "4 大活躍戰區 (24h抽樣衝突: 烏俄 123 / 中東 275 / 台海 84 / 南海 51)",
+      "new_raw": "4 大活躍戰區 (24h抽樣衝突: 烏俄 188 / 中東 284 / 台海 74 / 南海 72)",
+      "publication_date": "2026-12-12",
+      "observation_date": "2026-12-12"
     },
     {
       "indicator_id": "l4_active_war_intensity",
@@ -149,15 +147,6 @@
       "new_raw": 244579,
       "publication_date": "2026-06-15",
       "observation_date": "2025/2026"
-    },
-    {
-      "indicator_id": "l5_demographic_cliff",
-      "old_score": 80.6,
-      "new_score": 80.6,
-      "old_raw": "2.19 全球 TFR / 東亞歐強權均值 1.14 (0.75-1.42)",
-      "new_raw": "2.19 全球 TFR / 東亞歐強權均值 1.14 (0.75-1.42)",
-      "publication_date": "2025-07-01",
-      "observation_date": "2024"
     },
     {
       "indicator_id": "l5_economic_stagnation",

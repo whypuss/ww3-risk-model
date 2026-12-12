@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T00:40:23Z",
+  "generated_at": "2026-12-12T00:42:52Z",
   "source": "World Bank Open Data API v2 (api.worldbank.org)",
   "disclaimer": "Candidate values generated for expert review. Not applied to baseline without manual rubric calibration.",
   "series_count": 5,
@@ -10,13 +10,13 @@
       "target_indicator_id": "l4_military_expenditure_growth",
       "target_indicator_name": "全球軍費實質增長率與GDP佔比",
       "applicability_rationale": "世銀全球軍費佔GDP比率提供全球宏觀軍事化負擔之客觀量化基準，反映體系資源轉移至安全困境之程度。",
-      "candidate_year": "2025",
-      "candidate_raw_value": 2.47893026852095,
-      "current_model_raw_value": "27,713 億美元 (+2.9% 年增 / GDP 2.48%)",
-      "current_model_score": 70.2,
+      "candidate_year": null,
+      "candidate_raw_value": null,
+      "current_model_raw_value": "27,713 億美元 (+2.9% 年增 / GDP 2.40%)",
+      "current_model_score": 67.6,
       "current_evidence_level": "verified",
-      "fetch_status": "success",
-      "diff_analysis": "Candidate WB value: 2.47893026852095 (2025) vs. current baseline: 27,713 億美元 (+2.9% 年增 / GDP 2.48%) (score: 70.2)"
+      "fetch_status": "fetch_failed_or_empty",
+      "diff_analysis": "No remote value retrieved; baseline unchanged."
     },
     {
       "wb_code": "SL.UEM.TOTL.ZS",
@@ -24,13 +24,13 @@
       "target_indicator_id": "l3_unemployment_underemployment",
       "target_indicator_name": "全球結構性失業與不充分就業率",
       "applicability_rationale": "ILO/World Bank全球總體失業率統計，提供勞工階層就業脆弱度基礎實數，衡量經濟邊緣化潛力。",
-      "candidate_year": "2025",
-      "candidate_raw_value": 4.7913330740211,
+      "candidate_year": null,
+      "candidate_raw_value": null,
       "current_model_raw_value": "4.79% 失業率 (廣義就業缺口估 10.1%)",
       "current_model_score": 50.4,
       "current_evidence_level": "inference",
-      "fetch_status": "success",
-      "diff_analysis": "Candidate WB value: 4.7913330740211 (2025) vs. current baseline: 4.79% 失業率 (廣義就業缺口估 10.1%) (score: 50.4)"
+      "fetch_status": "fetch_failed_or_empty",
+      "diff_analysis": "No remote value retrieved; baseline unchanged."
     },
     {
       "wb_code": "SL.UEM.1524.ZS",
@@ -38,13 +38,13 @@
       "target_indicator_id": "l3_youth_unemployment",
       "target_indicator_name": "青年失業率與社會挫折階層規模",
       "applicability_rationale": "15-24歲青年失業率直接對應社會動員挫折感與衝突激化潛在群體規模。",
-      "candidate_year": "2025",
-      "candidate_raw_value": 13.4088192694713,
-      "current_model_raw_value": "20.05% NEET / 13.4% (青年失業率 2025)",
+      "candidate_year": null,
+      "candidate_raw_value": null,
+      "current_model_raw_value": "20.05% NEET",
       "current_model_score": 66.8,
       "current_evidence_level": "verified",
-      "fetch_status": "success",
-      "diff_analysis": "Candidate WB value: 13.4088192694713 (2025) vs. current baseline: 20.05% NEET / 13.4% (青年失業率 2025) (score: 66.8)"
+      "fetch_status": "fetch_failed_or_empty",
+      "diff_analysis": "No remote value retrieved; baseline unchanged."
     },
     {
       "wb_code": "EG.USE.COMM.FO.ZS",
@@ -52,13 +52,13 @@
       "target_indicator_id": "l1_energy_vulnerability",
       "target_indicator_name": "化石能源與電網供應鏈脆弱性",
       "applicability_rationale": "全球化石能源消費佔比反映對碳氫化合物戰略航道（霍爾木茲/曼德海峽）之剛性依賴度。",
-      "candidate_year": "2024",
-      "candidate_raw_value": 80.0586496363126,
-      "current_model_raw_value": "86.2% (OWID 一次能源 2025) / 80.1% (WB 終端)",
-      "current_model_score": 59.8,
+      "candidate_year": null,
+      "candidate_raw_value": null,
+      "current_model_raw_value": "86.2% (OWID 一次能源 2025) / 80.2% (WB 終端)",
+      "current_model_score": 60.0,
       "current_evidence_level": "inference",
-      "fetch_status": "success",
-      "diff_analysis": "Candidate WB value: 80.0586496363126 (2024) vs. current baseline: 86.2% (OWID 一次能源 2025) / 80.1% (WB 終端) (score: 59.8)"
+      "fetch_status": "fetch_failed_or_empty",
+      "diff_analysis": "No remote value retrieved; baseline unchanged."
     },
     {
       "wb_code": "SI.POV.GINI",
@@ -66,13 +66,13 @@
       "target_indicator_id": "l2_wealth_gini",
       "target_indicator_name": "全球前 1% 財富佔有率與跨國基尼系數",
       "applicability_rationale": "世銀跨國基尼系數反映財富與收入分配不平等宏觀趨勢，對應體系內部與跨國分配正義裂痕。",
-      "candidate_year": "2025",
-      "candidate_raw_value": 38.01,
-      "current_model_raw_value": "36.44% (前1%財富) / Gini 38.0 (10大經濟體)",
+      "candidate_year": null,
+      "candidate_raw_value": null,
+      "current_model_raw_value": "36.44%",
       "current_model_score": 71.3,
       "current_evidence_level": "verified",
-      "fetch_status": "success",
-      "diff_analysis": "Candidate WB value: 38.01 (2025) vs. current baseline: 36.44% (前1%財富) / Gini 38.0 (10大經濟體) (score: 71.3)"
+      "fetch_status": "fetch_failed_or_empty",
+      "diff_analysis": "No remote value retrieved; baseline unchanged."
     }
   ]
 }
